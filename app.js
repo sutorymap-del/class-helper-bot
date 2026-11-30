@@ -55,6 +55,35 @@
     }
     return list;
   }
+  // ── AI(ChatGPT·Claude)로 이어서 질문하기: API 없이 새 탭 링크 + 질문 복사 ──
+  function aiLinks(prompt) {
+    const q = encodeURIComponent(prompt);
+    return `<div class="ai-box">
+      <div class="ai-title">🤖 AI에게 이어서 물어보기</div>
+      <div class="ai-btns">
+        <a class="ai-btn" href="https://chatgpt.com/?q=${q}" target="_blank" rel="noopener" data-copy="${esc(prompt)}">ChatGPT로 열기</a>
+        <a class="ai-btn" href="https://claude.ai/new?q=${q}" target="_blank" rel="noopener" data-copy="${esc(prompt)}">Claude로 열기</a>
+        <button class="chip sm" data-copy="${esc(prompt)}">질문 복사</button>
+      </div>
+      <details class="ai-prompt"><summary>보낼 질문 보기</summary><pre>${esc(prompt)}</pre></details>
+      <p class="muted small">새 탭에 질문이 들어가지 않으면 '질문 복사' 후 붙여 넣으세요. AI 답변도 틀릴 수 있으니 풀이를 꼭 확인하고, 이름 같은 개인정보는 입력하지 마세요. (Claude는 만 18세 이상만 가입할 수 있어요.)</p>
+    </div>`;
+  }
+  function conceptPrompt(id, text) {
+    const c = byId(id);
+    return `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n지금 공부하는 개념: ${c.name}\n핵심 공식: ${c.formula}\n\n질문: ${text}\n\n고등학교 교육과정 범위에서, 고등학생이 이해할 수 있게 단계별로 설명해 줘. 예시도 하나 들어 줘.`;
+  }
+  function problemPrompt(pid, text) {
+    const pr = PROBS[pid];
+    const names = pr.concepts.map(byId).filter(Boolean).map((c) => c.name).join(", ");
+    const shown = pr.steps.slice(0, Math.max(pr.shown, 0));
+    return `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n` +
+      (pr.q ? `[문제]\n${pr.q}\n` : `[문제] ${pr.title}\n(핵심: ${pr.point})\n문제 원문은 내가 따로 보내 줄게. 원문이 없으면 정확히 모른다고 말하고 원문을 요청해 줘.\n`) +
+      `[관련 개념] ${names}\n` +
+      (shown.length ? `[내가 지금까지 본 풀이]\n${shown.map((x, i) => `${i + 1}. ${x.replace(/^\s*-\s*/, "")}`).join("\n")}\n` : "") +
+      `\n[질문] ${text || "이 문제를 이해할 수 있게 도와줘."}\n\n정답을 바로 알려 주지 말고, 힌트부터 시작해서 단계별로 설명해 줘.`;
+  }
+
   // ── 문제별 질문 위젯 ──
   const PROBS = {}; let pidSeq = 0;
   function registerProblem(o) { const id = "p" + (++pidSeq); PROBS[id] = Object.assign({ shown: 0 }, o); return id; }
@@ -67,6 +96,7 @@
         <button class="chip sm" data-pid="${pid}" data-pact="answer">정답</button>
         <button class="chip sm" data-pid="${pid}" data-pact="concept">어떤 개념?</button>
         <button class="chip sm" data-pid="${pid}" data-pact="similar">비슷한 문제</button>
+        <button class="chip sm ai-chip" data-pid="${pid}" data-pact="ai">🤖 AI에게 묻기</button>
       </div>
       <div class="pqa-thread" id="th-${pid}"></div>
       <div class="askbox small-box"><input id="in-${pid}" type="text" placeholder="이 문제 질문하기 (예: 2단계가 왜 그래? / 어디서부터 시작해?)" autocomplete="off">
@@ -75,7 +105,7 @@
   }
   function practiceProblem(p, conceptId) {
     const c = byId(conceptId);
-    const pid = registerProblem({ concepts: [conceptId], hint: `'${c.name}' 문제예요. 핵심 공식: ${c.formula}`, steps: p.s.split("\n"), answer: p.a });
+    const pid = registerProblem({ q: p.q, concepts: [conceptId], hint: `'${c.name}' 문제예요. 핵심 공식: ${c.formula}`, steps: p.s.split("\n"), answer: p.a });
     return pid;
   }
   function problemHTML(p, open, conceptId) {
@@ -110,16 +140,17 @@
         const np = makeProblems(c.id, "mid", 1)[0];
         return `<span class="muted small">[${c.name}] 연습문제</span><p class="pq">${esc(np.q)}</p>${qaWidget(practiceProblem(np, c.id), "풀이 보기 · 질문하기")}`;
       }
+      case "ai": return aiLinks(problemPrompt(pid, text));
       case "why": {
         const m = text.match(/(\d+)\s*(번째|단계)/);
         const i = m ? +m[1] - 1 : pr.shown - 1;
         const f = (window.FAQ || {})[cs[0].id] || {};
         const stepTxt = i >= 0 && i < pr.steps.length ? stepLine(pr, i) : "";
         return (stepTxt ? `${stepTxt}이 단계는 <b>${cs.map((c) => c.name).join(", ")}</b>을(를) 이용한 거예요.<br>` : "") +
-          (f.why ? `${esc(f.why)}` : "") + `<div class="formula">${esc(cs[0].formula)}</div><span class="muted small">그래도 이해가 안 되면 선생님께 이 단계를 질문해 보세요.</span>`;
+          (f.why ? `${esc(f.why)}` : "") + `<div class="formula">${esc(cs[0].formula)}</div><span class="muted small">그래도 이해가 안 되면 선생님께 질문하거나 AI에게 이어서 물어보세요.</span>` + aiLinks(problemPrompt(pid, text || "이 단계가 왜 이렇게 되는지 설명해 줘."));
       }
     }
-    return `질문을 잘 이해하지 못했어요. '힌트 줘', '다음 단계', '3단계가 왜 그래?', '정답', '비슷한 문제'처럼 물어보세요.`;
+    return `준비된 풀이로는 답하기 어려운 질문이에요. '힌트 줘', '다음 단계', '3단계가 왜 그래?'처럼 물어보거나, AI에게 이어서 물어보세요.` + aiLinks(problemPrompt(pid, text));
   }
   function problemAsk(pid, act) {
     let text = "";
@@ -129,7 +160,7 @@
       const m = P_INTENTS.find(([, re]) => re.test(text));
       act = m ? m[0] : null;
     }
-    const label = { hint: "힌트 줘", next: "다음 단계", all: "전체 풀이 보여 줘", answer: "정답 알려 줘", concept: "어떤 개념을 써?", similar: "비슷한 문제 줘" }[act];
+    const label = { ai: "AI에게 물어볼래", hint: "힌트 줘", next: "다음 단계", all: "전체 풀이 보여 줘", answer: "정답 알려 줘", concept: "어떤 개념을 써?", similar: "비슷한 문제 줘" }[act];
     const th = $("#th-" + pid);
     th.insertAdjacentHTML("beforeend", `<div class="qa"><div class="me">${esc(text || label)}</div><div class="bot">${problemAnswer(pid, act, text)}</div></div>`);
     th.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -154,7 +185,7 @@
   function examQA(e) {
     const sol = (window.SOLUTIONS || {})[e.year + "-" + e.number];
     if (!sol) return e.answer ? `<details><summary>정답</summary>${esc(e.answer)}</details>` : "";
-    const pid = registerProblem({ concepts: e.concepts, hint: sol.hint, steps: sol.steps, answer: e.answer || "" });
+    const pid = registerProblem({ title: `${e.year}학년도 대학수학능력시험 수학 영역(확률과 통계) ${e.number}번`, point: e.point, concepts: e.concepts, hint: sol.hint, steps: sol.steps, answer: e.answer || "" });
     return qaWidget(pid, "🙋 풀이 보기 · 이 문제 질문하기");
   }
   function examsHTML(c) {
@@ -238,7 +269,8 @@
     let target = current;
     if (intent && intent !== "compare" && found.length && found[0].id !== current && norm(text).includes(norm(found[0].name))) target = found[0].id;
     let ans = answerFollow(target, text);
-    if (ans === null) ans = `질문을 잘 이해하지 못했어요. 아래처럼 물어보거나 버튼을 눌러 보세요.<br><span class="muted small">"왜 이런 공식이 나와?", "자주 하는 실수는?", "○○와 차이는?", "더 어려운 문제 줘"</span><br><span class="muted small">준비된 답으로 해결되지 않는 질문은 선생님께 해 주세요.</span>`;
+    if (ans === null) ans = `준비된 답으로는 해결하기 어려운 질문이에요. "왜 이런 공식이 나와?", "자주 하는 실수는?", "○○와 차이는?"처럼 물어보거나, AI에게 이어서 물어보세요.` + aiLinks(conceptPrompt(target, text));
+    else if (!["problem", "example", "exam"].includes(intent)) ans += `<details class="more-ai"><summary>🤖 더 자세히 AI에게 묻기</summary>${aiLinks(conceptPrompt(target, text))}</details>`;
     if (target !== current) ans = `<span class="muted small">[${byId(target).name}]</span><br>` + ans;
     $("#thread").insertAdjacentHTML("beforeend", `<div class="qa"><div class="me">${esc(text)}</div><div class="bot">${ans}</div></div>`);
     $("#thread").lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -295,6 +327,11 @@
     if (t.dataset.go) { $("#q").value = byId(t.dataset.go).name; show(t.dataset.go); }
     if (t.dataset.ask) follow(t.dataset.ask);
     if (t.dataset.pact) problemAsk(t.dataset.pid, t.dataset.pact);
+    if (t.dataset.copy !== undefined) {
+      const txt = t.dataset.copy;
+      const done = () => { if (t.tagName === "BUTTON") { const o = t.textContent; t.textContent = "복사됨 ✓"; setTimeout(() => (t.textContent = o), 1500); } };
+      try { navigator.clipboard.writeText(txt).then(done, () => {}); } catch (err) { /* 복사가 안 되는 환경 */ }
+    }
     if (t.classList.contains("regen")) $(`#plist-${t.dataset.lv}`).innerHTML = threeHTML(t.dataset.id, t.dataset.lv);
   });
   document.addEventListener("keydown", (e) => {
