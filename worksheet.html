@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>확통봇 학습지</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --easy:#16a34a; --mid:#d97706; --hard:#dc2626; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; line-height:1.7; }
+  .wrap { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+  .panel h1 { font-size:1.3rem; margin:0 0 6px; } .muted { color:var(--muted); } .small { font-size:.85rem; }
+  .units { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin:10px 0; }
+  .units fieldset { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:0; }
+  .units legend { font-weight:700; font-size:.9rem; color:var(--muted); }
+  .units label { display:block; font-size:.92rem; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:8px 0; }
+  .row select, .row input[type=text] { padding:5px 8px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; }
+  .btn { border:1px solid var(--accent); color:var(--accent); background:#fff; border-radius:999px; padding:7px 16px; cursor:pointer; font-size:.95rem; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  /* 학습지 */
+  .sheet { background:#fff; color:#111; border:1px solid var(--line); padding:28px 34px; }
+  .sheet h2 { margin:0; font-size:1.35rem; text-align:center; }
+  .sheet .sub { text-align:center; color:#555; font-size:.9rem; margin:4px 0 14px; }
+  .who { display:flex; justify-content:flex-end; gap:24px; font-size:.95rem; border-bottom:2px solid #111; padding-bottom:8px; margin-bottom:14px; }
+  .who span { display:inline-block; min-width:110px; border-bottom:1px solid #999; }
+  .prob { break-inside:avoid; page-break-inside:avoid; margin:0 0 10px; }
+  .prob .num { font-weight:700; margin-right:4px; }
+  .lv { display:inline-block; font-size:.72rem; font-weight:700; border:1.5px solid; border-radius:5px; padding:0 5px; margin-right:6px; vertical-align:2px; line-height:1.4; }
+  .lv-하 { color:var(--easy); } .lv-중 { color:var(--mid); } .lv-상 { color:var(--hard); }
+  .space { height:120px; border-bottom:1px dashed #ccc; margin-bottom:12px; }
+  .cname { font-size:.78rem; color:#666; }
+  .answers { break-before:page; page-break-before:always; margin-top:30px; }
+  .answers h3 { border-bottom:2px solid #111; padding-bottom:6px; }
+  .ans-item { break-inside:avoid; page-break-inside:avoid; margin:0 0 10px; font-size:.93rem; }
+  .ans-item pre { white-space:pre-wrap; font-family:inherit; margin:2px 0 0 18px; color:#333; line-height:1.9; }
+  .quick { display:flex; flex-wrap:wrap; gap:6px 16px; margin-bottom:14px; font-size:.93rem; }
+  .katex { font-size:1.04em; }
+  @page { size:A4; margin:15mm 14mm; }
+  @media print {
+    body { background:#fff; } .no-print { display:none !important; } .wrap { padding:0; max-width:none; }
+    .sheet { border:0; padding:0; }
+  }
+  @media (max-width:560px) { .sheet { padding:18px 16px; } .who { flex-direction:column; gap:6px; align-items:flex-end; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel no-print">
+    <h1>🖨️ 확통봇 학습지 만들기</h1>
+    <p class="muted small">개념과 수준별 문제 수를 고르고 <b>인쇄</b>를 누르세요. 문제는 숫자를 바꿔 매번 새로 만들어지며, 정답은 프로그램이 계산합니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로도 저장할 수 있어요.</p>
+    <div class="units" id="units"></div>
+    <div class="row">
+      <label>하 <select id="n-easy"></select></label>
+      <label>중 <select id="n-mid"></select></label>
+      <label>상 <select id="n-hard"></select></label>
+      <label>문제 사이 풀이 공간 <select id="space"><option value="60">좁게</option><option value="120" selected>보통</option><option value="200">넓게</option></select></label>
+    </div>
+    <div class="row">
+      <label>제목 <input type="text" id="title" value="확률과 통계 연습" size="22"></label>
+      <label><input type="checkbox" id="with-ans" checked> 정답과 풀이 붙이기</label>
+    </div>
+    <div class="row">
+      <button class="btn" id="make">새 문제로 만들기</button>
+      <button class="btn primary" id="print">인쇄</button>
+      <a class="small" href="index.html">← 확통봇으로 돌아가기</a>
+    </div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<script src="concepts.js?v=15"></script>
+<script src="generators.js?v=15"></script>
+<script src="math.js?v=15"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const LV = [["easy", "하"], ["mid", "중"], ["hard", "상"]];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const params = new URLSearchParams(location.search);
+  const start = (params.get("c") || "").split(",").filter(Boolean);
+
+  // 개념 선택 칸
+  const units = [...new Set(CONCEPTS.map((c) => c.unit))];
+  $("#units").innerHTML = units.map((u) => `<fieldset><legend>${u}</legend>${CONCEPTS.filter((c) => c.unit === u).map((c) =>
+    `<label><input type="checkbox" value="${c.id}" ${start.includes(c.id) ? "checked" : ""}> ${c.name}</label>`).join("")}</fieldset>`).join("");
+  if (!start.length) document.querySelector("#units input").checked = true;
+  for (const [lv, , def] of [["easy", 0, 4], ["mid", 0, 4], ["hard", 0, 2]])
+    $("#n-" + lv).innerHTML = Array.from({ length: 11 }, (_, i) => `<option ${i === def ? "selected" : ""}>${i}</option>`).join("");
+
+  function make() {
+    const ids = [...document.querySelectorAll("#units input:checked")].map((i) => i.value);
+    if (!ids.length) { $("#sheet").innerHTML = `<p class="muted">개념을 하나 이상 골라 주세요.</p>`; return; }
+    const list = [], seen = new Set();
+    let rr = Math.floor(Math.random() * ids.length); // 개념을 돌아가며 고르기
+    for (const [lv, label] of LV) {
+      const want = +$("#n-" + lv).value;
+      for (let i = 0, tries = 0; i < want && tries < 200; tries++) {
+        const id = ids[rr++ % ids.length], set = GENERATORS[id] || {};
+        const gens = Object.keys(set).filter((k) => k === lv || (k.startsWith(lv) && /\d$/.test(k)));
+        if (!gens.length) continue;
+        const p = set[pick(gens)]();
+        if (seen.has(p.q)) continue;
+        seen.add(p.q); list.push({ ...p, label, id }); i++;
+      }
+    }
+    const names = ids.map((id) => CONCEPTS.find((c) => c.id === id).name);
+    const space = +$("#space").value, withAns = $("#with-ans").checked;
+    $("#sheet").innerHTML = `
+      <h2>${esc($("#title").value || "확률과 통계 학습지")}</h2>
+      <div class="sub">${esc(names.join(" · "))} · ${list.length}문항</div>
+      <div class="who">반/번호 <span></span> 이름 <span></span></div>
+      ${list.map((p, i) => `<div class="prob"><span class="num">${i + 1}.</span><span class="lv lv-${p.label}">${p.label}</span>${esc(p.q)}
+        <div class="cname">${esc(CONCEPTS.find((c) => c.id === p.id).name)}</div><div class="space" style="height:${space}px"></div></div>`).join("")}
+      ${withAns ? `<div class="answers"><h3>정답과 풀이</h3>
+        <div class="quick">${list.map((p, i) => `<span><b>${i + 1}.</b> ${esc(p.a)}</span>`).join("")}</div>
+        ${list.map((p, i) => `<div class="ans-item"><b>${i + 1}.</b> ${esc(p.a)}<pre>${esc(p.s)}</pre></div>`).join("")}</div>` : ""}
+      <p class="small" style="color:#777;margin-top:18px">확통봇 · 문제는 프로그램이 숫자를 바꿔 자동으로 만든 것입니다.</p>`;
+    const render = () => { if (typeof katex !== "undefined") MathView.processRoot($("#sheet")); else setTimeout(render, 200); };
+    render();
+  }
+  $("#make").addEventListener("click", make);
+  $("#print").addEventListener("click", () => window.print());
+  document.addEventListener("change", (e) => { if (e.target.closest(".panel")) make(); });
+  make();
+})();
+</script>
+</body>
+</html>

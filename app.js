@@ -386,7 +386,7 @@
       </section>
       ${followCard(c)}
       <section class="card"><h3>✏️ 수준별 연습문제</h3>
-        <p class="muted small">숫자를 바꿔 자동으로 만든 문제예요. 정답은 계산으로 구했지만 수업에 쓰기 전에 확인해 주세요.</p>
+        <p class="muted small">숫자를 바꿔 자동으로 만든 문제예요. 정답은 계산으로 구했지만 수업에 쓰기 전에 확인해 주세요. <a href="worksheet.html?c=${c.id}" target="_blank" rel="noopener">🖨️ 이 개념으로 학습지 만들기</a></p>
         ${practiceHTML(c)}</section>
       <section class="card"><h3>📝 관련 수능 기출</h3>${examsHTML(c)}</section>`;
     $("#fq").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) follow($("#fq").value); });

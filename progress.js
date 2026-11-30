@@ -170,7 +170,7 @@
           <button class="chip" data-prog="reset">기록 모두 지우기</button>
         </div>
         <p class="muted small" id="prog-msg"></p>
-        <p class="small">👩‍🏫 선생님이라면: 학생들이 내보낸 기록 파일을 모아 <a href="class.html" target="_blank" rel="noopener">학급 분석</a>에서 한꺼번에 볼 수 있어요.</p>
+        <p class="small">👩‍🏫 선생님이라면: 학생들이 내보낸 기록 파일을 모아 <a href="class.html" target="_blank" rel="noopener">학급 분석</a>에서 한꺼번에 볼 수 있어요. 수업용 문제지는 <a href="worksheet.html" target="_blank" rel="noopener">학습지 만들기</a>에서 인쇄할 수 있어요.</p>
       </section>`;
   }
 
