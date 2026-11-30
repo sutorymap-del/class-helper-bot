@@ -195,5 +195,29 @@
   }
   function reset() { LOG = []; save(LOG); }
 
-  window.Progress = { log, check, render, exportFile, importFile, reset, LV, analyze, get count() { return LOG.length; } };
+
+  // AI에게 넘길 학습 기록 요약 (이름 등 개인정보 없음)
+  function profileText() {
+    const a = analyze();
+    if (!a.total) return "";
+    const tried = Object.values(a.byConcept).filter((b) => b.solves.length);
+    const fmt = (b) => `${b.c.name}(${b.status}, 정답률 ${b.acc}%, 푼 문제 ${b.solves.length}개)`;
+    const weak = tried.filter((b) => b.solves.length >= 2 && b.score < 0.7).sort((x, y) => x.score - y.score).slice(0, 3);
+    const strong = tried.filter((b) => b.score >= 0.7).sort((x, y) => y.score - x.score).slice(0, 3);
+    let t = `전체 ${a.total}문제, 정답률 ${pct(a.correct, a.total)}%, 힌트·풀이 없이 스스로 푼 비율 ${a.selfRate}%`;
+    if (a.total >= 6) t += `, 처음→최근 정답률 ${a.early.acc}%→${a.late.acc}%`;
+    if (strong.length) t += `\n잘하는 개념: ${strong.map(fmt).join(", ")}`;
+    if (weak.length) t += `\n약한 개념: ${weak.map(fmt).join(", ")}`;
+    return t;
+  }
+  function weakList() {
+    const a = analyze();
+    const tried = Object.values(a.byConcept).filter((b) => b.solves.length);
+    return {
+      weak: tried.filter((b) => b.solves.length >= 2 && b.score < 0.7).sort((x, y) => x.score - y.score).slice(0, 3).map((b) => b.c),
+      tried: tried.map((b) => b.c),
+      untouched: Object.values(a.byConcept).filter((b) => !b.solves.length).map((b) => b.c)
+    };
+  }
+  window.Progress = { profileText, weakList, log, check, render, exportFile, importFile, reset, LV, analyze, get count() { return LOG.length; } };
 })();

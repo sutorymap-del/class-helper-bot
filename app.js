@@ -65,19 +65,36 @@
         <a class="ai-btn" href="https://claude.ai/new?q=${q}" target="_blank" rel="noopener" data-copy="${esc(prompt)}">Claude로 열기</a>
         <button class="chip sm" data-copy="${esc(prompt)}">질문 복사</button>
       </div>
+      ${/\[내 학습 기록 요약\]/.test(prompt) ? '<p class="muted small">📈 내 학습 기록 요약(정답률·약한 개념, 이름 없음)이 함께 전달돼 내 수준에 맞는 설명을 받을 수 있어요.</p>' : ""}
       <details class="ai-prompt"><summary>보낼 질문 보기</summary><pre>${esc(prompt)}</pre></details>
       <p class="muted small">새 탭에 질문이 들어가지 않으면 '질문 복사' 후 붙여 넣으세요. AI 답변도 틀릴 수 있으니 풀이를 꼭 확인하고, 이름 같은 개인정보는 입력하지 마세요. (Claude는 만 18세 이상만 가입할 수 있어요.)</p>
     </div>`;
   }
+  function profileBlock() {
+    const t = Progress.profileText();
+    return t ? `[내 학습 기록 요약]\n${t}\n(이 기록을 참고해서 내 수준에 맞게 설명해 줘.)\n\n` : "";
+  }
+  const TUTOR_RULES = "규칙: 고등학교 확률과 통계 교육과정 범위에서 설명해 줘. 정답을 바로 알려 주지 말고, 문제는 한 번에 하나씩 내고 내 답을 기다린 뒤 채점과 피드백을 해 줘. 틀리면 힌트를 주고 다시 풀게 해 줘. 수식은 읽기 쉽게 써 줘.";
+  function tutorPrompts() {
+    const w = Progress.weakList(), prof = Progress.profileText();
+    const names = (l) => l.map((c) => c.name).join(", ");
+    const base = `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n[내 학습 기록 요약]\n${prof || "아직 기록이 거의 없어."}\n\n`;
+    const list = [];
+    if (w.weak.length) list.push({ title: "🔧 약한 개념 보충받기", desc: names(w.weak), prompt: base + `내가 약한 개념은 다음과 같아: ${names(w.weak)}. 각 개념의 핵심을 짧게 다시 설명해 주고, 쉬운 문제부터 조금씩 어려운 문제로 개념마다 3문제씩 내 줘.\n` + TUTOR_RULES });
+    list.push({ title: "🧪 실력 점검 퀴즈", desc: w.tried.length ? names(w.tried.slice(0, 6)) : "전 단원", prompt: base + `${w.tried.length ? names(w.tried.slice(0, 6)) + " 개념을 섞어서" : "확률과 통계 전 단원에서"} 수능형 실력 점검 문제 5개를 쉬운 것부터 내 줘. 다 풀면 내 강점과 약점을 정리해 줘.\n` + TUTOR_RULES });
+    list.push({ title: "🗓️ 1주일 학습 계획", desc: "기록 바탕", prompt: base + `이 기록을 바탕으로 하루 30분씩 1주일 동안 공부할 계획을 세워 줘. 약한 개념 보충, 잘하는 개념의 심화(수능 기출 수준), 아직 안 한 개념(${names(w.untouched.slice(0, 5)) || "없음"}) 시작을 균형 있게 넣어 줘. 날짜별로 할 일을 표로 정리해 줘.` });
+    list.push({ title: "💬 자유롭게 질문하기", desc: "튜터 모드", prompt: base + `지금부터 너는 나의 확률과 통계 튜터야. 내가 궁금한 것을 물어보면 내 수준에 맞게 설명해 줘. 먼저 오늘 무엇을 공부하고 싶은지 물어봐 줘.\n` + TUTOR_RULES });
+    return list;
+  }
   function conceptPrompt(id, text) {
     const c = byId(id);
-    return `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n지금 공부하는 개념: ${c.name}\n핵심 공식: ${c.formula}\n\n질문: ${text}\n\n고등학교 교육과정 범위에서, 고등학생이 이해할 수 있게 단계별로 설명해 줘. 예시도 하나 들어 줘.`;
+    return `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n${profileBlock()}지금 공부하는 개념: ${c.name}\n핵심 공식: ${c.formula}\n\n질문: ${text}\n\n고등학교 교육과정 범위에서, 고등학생이 이해할 수 있게 단계별로 설명해 줘. 예시도 하나 들어 줘.`;
   }
   function problemPrompt(pid, text) {
     const pr = PROBS[pid];
     const names = pr.concepts.map(byId).filter(Boolean).map((c) => c.name).join(", ");
     const shown = pr.steps.slice(0, Math.max(pr.shown, 0));
-    return `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n` +
+    return `나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n` + profileBlock() +
       (pr.q ? `[문제]\n${pr.q}\n` : `[문제] ${pr.title}\n(핵심: ${pr.point})\n문제 원문은 내가 따로 보내 줄게. 원문이 없으면 정확히 모른다고 말하고 원문을 요청해 줘.\n`) +
       `[관련 개념] ${names}\n` +
       (shown.length ? `[내가 지금까지 본 풀이]\n${shown.map((x, i) => `${i + 1}. ${x.replace(/^\s*-\s*/, "")}`).join("\n")}\n` : "") +
@@ -361,6 +378,15 @@
   function showProgress() {
     current = null;
     $("#result").innerHTML = Progress.render();
+    const tp = tutorPrompts();
+    $("#result").children[2].insertAdjacentHTML("afterend", `<section class="card"><h3>🤖 AI 튜터와 맞춤 학습</h3>
+      <p class="muted small">내 학습 기록을 바탕으로 ChatGPT나 Claude에게 맞춤 학습을 요청해요. 원하는 활동을 고르면 요청 문장이 만들어져요.</p>
+      <div class="ai-btns">${tp.map((x, i) => `<button class="chip" data-tutor="${i}">${x.title}</button>`).join("")}</div>
+      <div id="tutor-box"></div></section>`);
+    $("#result").querySelectorAll("[data-tutor]").forEach((b) => b.addEventListener("click", () => {
+      const x = tp[+b.dataset.tutor];
+      $("#tutor-box").innerHTML = `<p><b>${x.title}</b> <span class="muted small">${x.desc}</span></p>` + aiLinks(x.prompt);
+    }));
     $("#prog-import").addEventListener("change", (e) => {
       const f = e.target.files[0]; if (!f) return;
       Progress.importFile(f, (msg) => { showProgress(); $("#prog-msg").textContent = msg; });
