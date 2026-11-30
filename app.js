@@ -425,6 +425,7 @@
     if (t.dataset.q) { $("#q").value = t.dataset.q; ask(); }
     if (t.dataset.hist) { const h = HIST[+t.dataset.hist]; if (h.id) show(h.id, h.text); else { $("#q").value = h.text; ask(); } }
     if (t.id === "go-home") welcome();
+    if (t.id === "go-worksheet") window.open(`worksheet.html${current ? "?c=" + current : ""}`, "_blank", "noopener");
     if (t.dataset.ask) follow(t.dataset.ask);
     if (t.dataset.pact) problemAsk(t.dataset.pid, t.dataset.pact);
     if (t.dataset.copy !== undefined) {
