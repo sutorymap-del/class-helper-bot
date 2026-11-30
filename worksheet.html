@@ -45,12 +45,67 @@
     .sheet { border:0; padding:0; }
   }
   @media (max-width:560px) { .sheet { padding:18px 16px; } .who { flex-direction:column; gap:6px; align-items:flex-end; } }
+  /* ───────── 다정한 테마 (화면 + 인쇄 겸용) ───────── */
+  :root { --bg:#fff8f1; --text:#3b3245; --muted:#8a7f96; --line:#f1e4dc; --accent:#ff8a7a; --accent-soft:#fff0ea; --accent2:#8fb8ff; --mint:#e8f7ef; --sky:#eaf2ff; --lemon:#fff6d6; --easy:#3fa873; --mid:#e0912b; --hard:#e8606e; --shadow:0 6px 20px rgba(214,150,120,.13), 0 1px 3px rgba(214,150,120,.10); }
+  body { font-family:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:radial-gradient(circle at 8% 0%, rgba(255,190,170,.35), transparent 38%), radial-gradient(circle at 100% 20%, rgba(160,200,255,.28), transparent 35%), var(--bg); background-attachment:fixed; }
+  .panel { border:0; border-radius:22px; box-shadow:var(--shadow); padding:20px 22px; }
+  .panel h1, .units legend, .sheet h2, .answers h3, .num, .cheer-top b, .check b { font-family:"Jua","Gowun Dodum",sans-serif; font-weight:400; }
+  .panel h1 { font-size:1.5rem; }
+  .units fieldset { border:1.5px solid var(--line); border-radius:16px; background:#fffdfb; }
+  .units legend { color:var(--accent); font-size:1rem; padding:0 6px; }
+  .units label { padding:2px 4px; border-radius:8px; cursor:pointer; } .units label:hover { background:var(--accent-soft); }
+  .units input, .row input[type=checkbox] { accent-color:var(--accent); }
+  .row select, .row input[type=text] { border:1.5px solid var(--line); border-radius:999px; padding:5px 12px; background:#fff; }
+  .btn { border-color:var(--accent); color:var(--accent); transition:transform .15s; } .btn:hover { transform:translateY(-2px); }
+  .btn.primary { background:linear-gradient(135deg,var(--accent),#ffa98d); border-color:transparent; box-shadow:0 4px 12px rgba(255,138,122,.3); }
+  .row a { color:var(--accent); }
+
+  .sheet { border:0; border-radius:22px; box-shadow:var(--shadow); color:#2f2a36; padding:30px 36px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .sheet-head { display:flex; align-items:center; gap:14px; }
+  .mascot { flex:none; width:58px; height:58px; border-radius:50%; background:var(--lemon); border:2px solid #f6dfa0; display:flex; align-items:center; justify-content:center; font-size:1.9rem; }
+  .sheet-head .tt { flex:1; }
+  .sheet h2 { text-align:left; font-size:1.6rem; color:#3b3245; }
+  .sheet .sub { text-align:left; margin:2px 0 0; color:#857a8f; }
+  .who { justify-content:flex-start; flex-wrap:wrap; gap:10px 22px; border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; margin:16px 0 12px; background:#fffdfb; }
+  .who span { min-width:90px; border-bottom:1.5px dotted #b9adc4; }
+  .who .sm-span { min-width:34px; }
+  .cheer-top { background:var(--lemon); border-radius:14px; padding:9px 14px; margin:0 0 18px; font-size:.95rem; }
+  .goal { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.88rem; color:#6d6278; margin:-8px 0 18px 4px; }
+  .goal i { font-style:normal; display:inline-block; width:13px; height:13px; border:1.5px solid #c9bcd3; border-radius:4px; vertical-align:-2px; margin-right:4px; }
+  .lv-group { display:flex; align-items:center; gap:8px; margin:20px 0 10px; font-family:"Jua",sans-serif; font-size:1.05rem; }
+  .lv-group::after { content:""; flex:1; height:2px; border-radius:2px; background:var(--line); }
+  .lv-group .pill { padding:2px 12px; border-radius:999px; color:#fff; }
+  .lv-group.g-하 .pill { background:var(--easy); } .lv-group.g-중 .pill { background:var(--mid); } .lv-group.g-상 .pill { background:var(--hard); }
+  .lv-group small { font-family:"Gowun Dodum",sans-serif; color:#8a7f96; font-size:.85rem; }
+  .prob { border:1.5px solid var(--line); border-radius:16px; padding:12px 16px 10px; margin:0 0 12px; background:#fff; }
+  .prob-q { display:flex; gap:10px; }
+  .num { flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:1.05rem; font-weight:400 !important; margin:0 !important; }
+  .lv { border-radius:999px; padding:0 7px; }
+  .cname { font-size:.78rem; color:#9a8fa4; margin:4px 0 0 40px; }
+  .space { border:0; border-radius:12px; margin:8px 0 0; background-image:radial-gradient(#e6dbe9 1px, transparent 1.2px); background-size:16px 16px; }
+  .prob-foot { display:flex; justify-content:flex-end; gap:12px; font-size:.78rem; color:#9a8fa4; margin-top:4px; }
+  .prob-foot i { font-style:normal; display:inline-block; width:12px; height:12px; border:1.5px solid #c9bcd3; border-radius:50%; vertical-align:-2px; margin-right:3px; }
+  .check { break-inside:avoid; page-break-inside:avoid; border:2px dashed #f3c9bd; border-radius:18px; padding:14px 18px; margin-top:20px; background:var(--accent-soft); }
+  .check b { font-size:1.1rem; color:#3b3245; }
+  .check .line { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:6px; font-size:.92rem; }
+  .check .blank { display:inline-block; min-width:44px; border-bottom:1.5px dotted #b9adc4; }
+  .check .write { height:44px; border-bottom:1.5px dotted #c9bcd3; margin-top:4px; }
+  .answers h3 { border-bottom:0; display:inline-block; background:var(--mint); padding:4px 16px; border-radius:999px; font-size:1.2rem; }
+  .quick { background:#fffdfb; border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .ans-item { border-left:4px solid var(--accent2); padding-left:10px; }
+  .foot { text-align:center; color:#9a8fa4 !important; }
+  @media print { body { background:#fff; } .sheet { box-shadow:none; border-radius:0; padding:0; } .prob { background:#fff; } }
+  @media (max-width:560px) { .sheet { padding:20px 16px; } .who { flex-direction:row; align-items:flex-start; } .sheet h2 { font-size:1.35rem; } }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <div class="panel no-print">
-    <h1>🖨️ 확통봇 학습지 만들기</h1>
+    <h1>🖨️ 확통봇 학습지 만들기 🐣</h1>
     <p class="muted small">개념과 수준별 문제 수를 고르고 <b>인쇄</b>를 누르세요. 문제는 숫자를 바꿔 매번 새로 만들어지며, 정답은 프로그램이 계산합니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로도 저장할 수 있어요.</p>
     <div class="units" id="units"></div>
     <div class="row">
@@ -71,9 +126,9 @@
   </div>
   <div class="sheet" id="sheet"></div>
 </div>
-<script src="concepts.js?v=15"></script>
-<script src="generators.js?v=15"></script>
-<script src="math.js?v=15"></script>
+<script src="concepts.js?v=17"></script>
+<script src="generators.js?v=17"></script>
+<script src="math.js?v=17"></script>
 <script>
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -109,16 +164,32 @@
     }
     const names = ids.map((id) => CONCEPTS.find((c) => c.id === id).name);
     const space = +$("#space").value, withAns = $("#with-ans").checked;
+    const CHEERS = ["틀려도 괜찮아요. 틀린 문제가 제일 많이 가르쳐 줘요 💛", "한 문제씩 천천히, 어제보다 한 걸음만 더! 👣", "막히면 힌트를 떠올려 봐요. 이미 반은 온 거예요 🌱", "끝까지 풀어 보는 마음이 실력이 돼요 ✨", "오늘의 나, 응원해요! 할 수 있어요 🍀"];
+    const MASCOTS = ["🐣", "🐥", "🐰", "🐻", "🦊"];
+    const LV_TIP = { "하": "몸풀기", "중": "실력 쌓기", "상": "도전!" };
+    let lastLv = "";
+    const probHTML = list.map((p, i) => {
+      const head = p.label !== lastLv ? `<div class="lv-group g-${p.label}"><span class="pill">${p.label}</span> ${LV_TIP[p.label]} <small>${list.filter((x) => x.label === p.label).length}문항</small></div>` : "";
+      lastLv = p.label;
+      return `${head}<div class="prob"><div class="prob-q"><span class="num">${i + 1}</span><div>${esc(p.q)}</div></div>
+        <div class="cname">#${esc(CONCEPTS.find((c) => c.id === p.id).name)}</div><div class="space" style="height:${space}px"></div>
+        <div class="prob-foot"><span><i></i>자신 있어요</span><span><i></i>헷갈려요</span><span><i></i>다시 볼래요</span></div></div>`;
+    }).join("");
     $("#sheet").innerHTML = `
-      <h2>${esc($("#title").value || "확률과 통계 학습지")}</h2>
-      <div class="sub">${esc(names.join(" · "))} · ${list.length}문항</div>
-      <div class="who">반/번호 <span></span> 이름 <span></span></div>
-      ${list.map((p, i) => `<div class="prob"><span class="num">${i + 1}.</span><span class="lv lv-${p.label}">${p.label}</span>${esc(p.q)}
-        <div class="cname">${esc(CONCEPTS.find((c) => c.id === p.id).name)}</div><div class="space" style="height:${space}px"></div></div>`).join("")}
-      ${withAns ? `<div class="answers"><h3>정답과 풀이</h3>
+      <div class="sheet-head"><div class="mascot">${pick(MASCOTS)}</div>
+        <div class="tt"><h2>${esc($("#title").value || "확률과 통계 학습지")}</h2>
+        <div class="sub">${esc(names.join(" · "))} · ${list.length}문항</div></div></div>
+      <div class="who">공부한 날 <span class="sm-span"></span>월 <span class="sm-span"></span>일 &nbsp; 반/번호 <span></span> 이름 <span></span></div>
+      <div class="cheer-top">💬 ${pick(CHEERS)}</div>
+      <div class="goal">오늘의 다짐: <span><i></i>끝까지 풀어 보기</span><span><i></i>풀이 과정 써 보기</span><span><i></i>틀린 문제 다시 보기</span></div>
+      ${probHTML}
+      <div class="check"><b>🌟 다 풀었어요! 스스로 점검해 봐요</b>
+        <div class="line"><span>맞은 문제 <span class="blank"></span> / ${list.length}</span><span>오늘 기분 &nbsp;😊 &nbsp;🙂 &nbsp;😐 &nbsp;😥</span></div>
+        <div class="line" style="margin-top:10px">새로 알게 된 것 · 아직 궁금한 것</div><div class="write"></div></div>
+      ${withAns ? `<div class="answers"><h3>✅ 정답과 풀이</h3>
         <div class="quick">${list.map((p, i) => `<span><b>${i + 1}.</b> ${esc(p.a)}</span>`).join("")}</div>
         ${list.map((p, i) => `<div class="ans-item"><b>${i + 1}.</b> ${esc(p.a)}<pre>${esc(p.s)}</pre></div>`).join("")}</div>` : ""}
-      <p class="small" style="color:#777;margin-top:18px">확통봇 · 문제는 프로그램이 숫자를 바꿔 자동으로 만든 것입니다.</p>`;
+      <p class="small foot" style="margin-top:18px">🍀 확통봇 · 문제는 프로그램이 숫자를 바꿔 자동으로 만든 것입니다. 오늘도 수고했어요!</p>`;
     const render = () => { if (typeof katex !== "undefined") MathView.processRoot($("#sheet")); else setTimeout(render, 200); };
     render();
   }
