@@ -55,16 +55,89 @@
     }
     return list;
   }
-  function problemHTML(p, open) {
-    return `<p class="pq">${esc(p.q)}</p>
-      <details${open ? " open" : ""}><summary>정답과 풀이 보기</summary>
-        <p class="pa"><b>정답:</b> ${esc(p.a)}</p>
-        <pre class="ps">${esc(p.s)}</pre>
-      </details>`;
+  // ── 문제별 질문 위젯 ──
+  const PROBS = {}; let pidSeq = 0;
+  function registerProblem(o) { const id = "p" + (++pidSeq); PROBS[id] = Object.assign({ shown: 0 }, o); return id; }
+  function qaWidget(pid, summary) {
+    return `<details class="pqa"><summary>${summary || "🙋 풀이 보기 · 이 문제 질문하기"}</summary>
+      <div class="pqa-btns">
+        <button class="chip sm" data-pid="${pid}" data-pact="hint">💡 힌트</button>
+        <button class="chip sm" data-pid="${pid}" data-pact="next">풀이 한 단계씩</button>
+        <button class="chip sm" data-pid="${pid}" data-pact="all">전체 풀이</button>
+        <button class="chip sm" data-pid="${pid}" data-pact="answer">정답</button>
+        <button class="chip sm" data-pid="${pid}" data-pact="concept">어떤 개념?</button>
+        <button class="chip sm" data-pid="${pid}" data-pact="similar">비슷한 문제</button>
+      </div>
+      <div class="pqa-thread" id="th-${pid}"></div>
+      <div class="askbox small-box"><input id="in-${pid}" type="text" placeholder="이 문제 질문하기 (예: 2단계가 왜 그래? / 어디서부터 시작해?)" autocomplete="off">
+        <button data-pid="${pid}" data-pact="ask">질문</button></div>
+    </details>`;
   }
+  function practiceProblem(p, conceptId) {
+    const c = byId(conceptId);
+    const pid = registerProblem({ concepts: [conceptId], hint: `'${c.name}' 문제예요. 핵심 공식: ${c.formula}`, steps: p.s.split("\n"), answer: p.a });
+    return pid;
+  }
+  function problemHTML(p, open, conceptId) {
+    const pid = practiceProblem(p, conceptId || current);
+    return `<p class="pq">${esc(p.q)}</p>${qaWidget(pid)}`;
+  }
+  const P_INTENTS = [
+    ["all", /전체\s*풀이|풀이\s*전부|다\s*보여|전부\s*보여/],
+    ["why", /왜|이유|어떻게\s*그렇|이해가\s*안/],
+    ["hint", /힌트|실마리|시작|막혀|어떻게\s*풀|모르겠/],
+    ["next", /다음|단계|계속|이어서/],
+    ["answer", /정답|답이|답\s*뭐|답\s*알려/],
+    ["similar", /비슷|유사|연습|더\s*풀|하나\s*더/],
+    ["concept", /개념|공식|무슨|어떤/]
+  ];
+  function stepLine(pr, i) { return `<div class="step"><span class="sn">${i + 1}</span>${esc(pr.steps[i].replace(/^\s*-\s*/, ""))}</div>`; }
+  function problemAnswer(pid, act, text) {
+    const pr = PROBS[pid];
+    const cs = pr.concepts.map(byId).filter(Boolean);
+    switch (act) {
+      case "hint": return `💡 ${esc(pr.hint)}`;
+      case "next":
+        if (pr.shown >= pr.steps.length) return `풀이가 끝났어요. <b>정답: ${esc(pr.answer)}</b>`;
+        pr.shown++;
+        return stepLine(pr, pr.shown - 1) + (pr.shown < pr.steps.length ? `<button class="chip sm" data-pid="${pid}" data-pact="next">다음 단계 ▶</button>` : `<div><b>정답: ${esc(pr.answer)}</b></div>`);
+      case "all": pr.shown = pr.steps.length; return pr.steps.map((_, i) => stepLine(pr, i)).join("") + `<div><b>정답: ${esc(pr.answer)}</b></div>`;
+      case "answer": return `<b>정답: ${esc(pr.answer)}</b>`;
+      case "concept": return cs.map((c) => `<b>${c.name}</b><div class="formula">${esc(c.formula)}</div>`).join("") + `<button class="chip sm" data-go="${cs[0].id}">개념 설명 보기</button>`;
+      case "similar": {
+        const c = cs.find((x) => GENERATORS[x.id]);
+        if (!c) return "비슷한 문제 틀이 아직 없어요.";
+        const np = makeProblems(c.id, "mid", 1)[0];
+        return `<span class="muted small">[${c.name}] 연습문제</span><p class="pq">${esc(np.q)}</p>${qaWidget(practiceProblem(np, c.id), "풀이 보기 · 질문하기")}`;
+      }
+      case "why": {
+        const m = text.match(/(\d+)\s*(번째|단계)/);
+        const i = m ? +m[1] - 1 : pr.shown - 1;
+        const f = (window.FAQ || {})[cs[0].id] || {};
+        const stepTxt = i >= 0 && i < pr.steps.length ? stepLine(pr, i) : "";
+        return (stepTxt ? `${stepTxt}이 단계는 <b>${cs.map((c) => c.name).join(", ")}</b>을(를) 이용한 거예요.<br>` : "") +
+          (f.why ? `${esc(f.why)}` : "") + `<div class="formula">${esc(cs[0].formula)}</div><span class="muted small">그래도 이해가 안 되면 선생님께 이 단계를 질문해 보세요.</span>`;
+      }
+    }
+    return `질문을 잘 이해하지 못했어요. '힌트 줘', '다음 단계', '3단계가 왜 그래?', '정답', '비슷한 문제'처럼 물어보세요.`;
+  }
+  function problemAsk(pid, act) {
+    let text = "";
+    if (act === "ask") {
+      const inp = $("#in-" + pid); text = inp.value.trim(); inp.value = "";
+      if (!text) return;
+      const m = P_INTENTS.find(([, re]) => re.test(text));
+      act = m ? m[0] : null;
+    }
+    const label = { hint: "힌트 줘", next: "다음 단계", all: "전체 풀이 보여 줘", answer: "정답 알려 줘", concept: "어떤 개념을 써?", similar: "비슷한 문제 줘" }[act];
+    const th = $("#th-" + pid);
+    th.insertAdjacentHTML("beforeend", `<div class="qa"><div class="me">${esc(text || label)}</div><div class="bot">${problemAnswer(pid, act, text)}</div></div>`);
+    th.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   function threeHTML(id, lv) {
     const list = makeProblems(id, lv, 3);
-    return list.length ? list.map((p) => `<li>${problemHTML(p)}</li>`).join("") : `<li class="muted">아직 이 수준의 문제 틀이 없어요.</li>`;
+    return list.length ? list.map((p) => `<li>${problemHTML(p, false, id)}</li>`).join("") : `<li class="muted">아직 이 수준의 문제 틀이 없어요.</li>`;
   }
   function practiceHTML(c) {
     return LEVELS.map(([lv, label]) => `
@@ -78,12 +151,18 @@
   function examList(id) {
     return (window.EXAMS || []).filter((e) => e.concepts.includes(id)).sort((a, b) => b.year - a.year || a.number - b.number);
   }
+  function examQA(e) {
+    const sol = (window.SOLUTIONS || {})[e.year + "-" + e.number];
+    if (!sol) return e.answer ? `<details><summary>정답</summary>${esc(e.answer)}</details>` : "";
+    const pid = registerProblem({ concepts: e.concepts, hint: sol.hint, steps: sol.steps, answer: e.answer || "" });
+    return qaWidget(pid, "🙋 풀이 보기 · 이 문제 질문하기");
+  }
   function examsHTML(c) {
     const list = examList(c.id);
     if (!list.length) return `<p class="muted">아직 이 개념에 등록된 기출문제가 없어요.</p>`;
     return `<ul class="exams">${list.map((e) => `
       <li><b>${e.year}학년도 ${esc(e.exam)} ${e.number}번</b> <span class="badge sm lv-${esc(e.level || "")}">${esc(e.level || "")}</span>
-        <div>${esc(e.point || "")}</div>${e.answer ? `<details><summary>정답</summary>${esc(e.answer)}</details>` : ""}</li>`).join("")}
+        <div>${esc(e.point || "")}</div>${examQA(e)}</li>`).join("")}
       </ul><p class="muted small">문제 원문은 <a href="${EXAM_SOURCE_URL}" target="_blank" rel="noopener">한국교육과정평가원</a>에서 확인하세요.</p>`;
   }
 
@@ -134,13 +213,13 @@
       }
       case "example": {
         const p = makeProblems(id, "easy", 1)[0];
-        return p ? `예시를 하나 더 들어 볼게요.${problemHTML(p, true)}` : nl(c.example);
+        return p ? `예시를 하나 더 들어 볼게요.${problemHTML(p, true, id)}` : nl(c.example);
       }
       case "problem": {
         const lv = /어려운|심화|상\s*수준|난이도\s*상/.test(text) ? "hard" : /쉬운|기초|하\s*수준|난이도\s*하/.test(text) ? "easy" : "mid";
         const label = { easy: "하", mid: "중", hard: "상" }[lv];
         const p = makeProblems(id, lv, 1)[0];
-        return p ? `<span class="badge sm lv-${label}">${label}</span> 수준 문제예요.${problemHTML(p)}` : "이 수준의 문제 틀이 아직 없어요.";
+        return p ? `<span class="badge sm lv-${label}">${label}</span> 수준 문제예요.${problemHTML(p, false, id)}` : "이 수준의 문제 틀이 아직 없어요.";
       }
     }
     return null;
@@ -215,7 +294,11 @@
     const t = e.target;
     if (t.dataset.go) { $("#q").value = byId(t.dataset.go).name; show(t.dataset.go); }
     if (t.dataset.ask) follow(t.dataset.ask);
+    if (t.dataset.pact) problemAsk(t.dataset.pid, t.dataset.pact);
     if (t.classList.contains("regen")) $(`#plist-${t.dataset.lv}`).innerHTML = threeHTML(t.dataset.id, t.dataset.lv);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing && e.target.id && e.target.id.startsWith("in-p")) problemAsk(e.target.id.slice(3), "ask");
   });
   $("#ask").addEventListener("click", ask);
   $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) ask(); });
