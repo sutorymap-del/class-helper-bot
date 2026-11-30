@@ -88,7 +88,9 @@
   const PROBS = {}; let pidSeq = 0;
   function registerProblem(o) { const id = "p" + (++pidSeq); PROBS[id] = Object.assign({ shown: 0 }, o); return id; }
   function qaWidget(pid, summary) {
-    return `<details class="pqa"><summary>${summary || "🙋 풀이 보기 · 이 문제 질문하기"}</summary>
+    return `<div class="ans"><input id="ans-${pid}" type="text" placeholder="내 답 (예: 3/8, 84, ④)" autocomplete="off">
+      <button data-pid="${pid}" data-pact="check">채점</button><span class="res" id="res-${pid}"></span></div>
+      <details class="pqa"><summary>${summary || "🙋 풀이 보기 · 이 문제 질문하기"}</summary>
       <div class="pqa-btns">
         <button class="chip sm" data-pid="${pid}" data-pact="hint">💡 힌트</button>
         <button class="chip sm" data-pid="${pid}" data-pact="next">풀이 한 단계씩</button>
@@ -103,13 +105,13 @@
         <button data-pid="${pid}" data-pact="ask">질문</button></div>
     </details>`;
   }
-  function practiceProblem(p, conceptId) {
+  function practiceProblem(p, conceptId, lv) {
     const c = byId(conceptId);
-    const pid = registerProblem({ q: p.q, concepts: [conceptId], hint: `'${c.name}' 문제예요. 핵심 공식: ${c.formula}`, steps: p.s.split("\n"), answer: p.a });
+    const pid = registerProblem({ kind: "practice", level: Progress.LV[lv] || "중", q: p.q, concepts: [conceptId], hint: `'${c.name}' 문제예요. 핵심 공식: ${c.formula}`, steps: p.s.split("\n"), answer: p.a });
     return pid;
   }
-  function problemHTML(p, open, conceptId) {
-    const pid = practiceProblem(p, conceptId || current);
+  function problemHTML(p, open, conceptId, lv) {
+    const pid = practiceProblem(p, conceptId || current, lv || "mid");
     return `<p class="pq">${esc(p.q)}</p>${qaWidget(pid)}`;
   }
   const P_INTENTS = [
@@ -138,7 +140,7 @@
         const c = cs.find((x) => GENERATORS[x.id]);
         if (!c) return "비슷한 문제 틀이 아직 없어요.";
         const np = makeProblems(c.id, "mid", 1)[0];
-        return `<span class="muted small">[${c.name}] 연습문제</span><p class="pq">${esc(np.q)}</p>${qaWidget(practiceProblem(np, c.id), "풀이 보기 · 질문하기")}`;
+        return `<span class="muted small">[${c.name}] 연습문제</span><p class="pq">${esc(np.q)}</p>${qaWidget(practiceProblem(np, c.id, "mid"), "풀이 보기 · 질문하기")}`;
       }
       case "ai": return aiLinks(problemPrompt(pid, text));
       case "why": {
@@ -152,13 +154,29 @@
     }
     return `준비된 풀이로는 답하기 어려운 질문이에요. '힌트 줘', '다음 단계', '3단계가 왜 그래?'처럼 물어보거나, AI에게 이어서 물어보세요.` + aiLinks(problemPrompt(pid, text));
   }
+  function checkAnswer(pid) {
+    const pr = PROBS[pid], inp = $("#ans-" + pid), res = $("#res-" + pid);
+    const r = Progress.check(inp.value, pr.answer);
+    if (r === null) { res.innerHTML = `<span class="muted">숫자로 입력해 주세요 (분수는 3/8처럼)</span>`; return; }
+    const ok = r && !pr.revealed;
+    res.innerHTML = r ? `✅ 정답!${pr.revealed ? ' <span class="muted small">(정답을 먼저 봐서 기록에는 오답으로 남아요)</span>' : pr.helped ? ' <span class="muted small">(힌트·풀이 도움)</span>' : ""}` : `❌ 다시 생각해 볼까요? <span class="muted small">힌트나 풀이를 열어 보세요.</span>`;
+    if (!pr.logged) {
+      pr.logged = true;
+      Progress.log({ type: "solve", kind: pr.kind, level: pr.level, id: pr.concepts[0], ids: pr.concepts, correct: ok, helped: !!pr.helped, ref: pr.title || "" });
+    }
+  }
   function problemAsk(pid, act) {
+    if (act === "check") { checkAnswer(pid); return; }
+    if (["hint", "next", "all", "why", "answer"].includes(act)) PROBS[pid].helped = true;
+    if (["all", "answer"].includes(act) && !PROBS[pid].logged) PROBS[pid].revealed = true;
     let text = "";
     if (act === "ask") {
       const inp = $("#in-" + pid); text = inp.value.trim(); inp.value = "";
       if (!text) return;
       const m = P_INTENTS.find(([, re]) => re.test(text));
       act = m ? m[0] : null;
+      if (act && act !== "similar" && act !== "concept") PROBS[pid].helped = true;
+      if ((act === "all" || act === "answer") && !PROBS[pid].logged) PROBS[pid].revealed = true;
     }
     const label = { ai: "AI에게 물어볼래", hint: "힌트 줘", next: "다음 단계", all: "전체 풀이 보여 줘", answer: "정답 알려 줘", concept: "어떤 개념을 써?", similar: "비슷한 문제 줘" }[act];
     const th = $("#th-" + pid);
@@ -168,7 +186,7 @@
 
   function threeHTML(id, lv) {
     const list = makeProblems(id, lv, 3);
-    return list.length ? list.map((p) => `<li>${problemHTML(p, false, id)}</li>`).join("") : `<li class="muted">아직 이 수준의 문제 틀이 없어요.</li>`;
+    return list.length ? list.map((p) => `<li>${problemHTML(p, false, id, lv)}</li>`).join("") : `<li class="muted">아직 이 수준의 문제 틀이 없어요.</li>`;
   }
   function practiceHTML(c) {
     return LEVELS.map(([lv, label]) => `
@@ -185,7 +203,7 @@
   function examQA(e) {
     const sol = (window.SOLUTIONS || {})[e.year + "-" + e.number];
     if (!sol) return e.answer ? `<details><summary>정답</summary>${esc(e.answer)}</details>` : "";
-    const pid = registerProblem({ title: `${e.year}학년도 대학수학능력시험 수학 영역(확률과 통계) ${e.number}번`, point: e.point, concepts: e.concepts, hint: sol.hint, steps: sol.steps, answer: e.answer || "" });
+    const pid = registerProblem({ kind: "exam", level: e.level || "중", title: `${e.year}학년도 대학수학능력시험 수학 영역(확률과 통계) ${e.number}번`, point: e.point, concepts: e.concepts, hint: sol.hint, steps: sol.steps, answer: e.answer || "" });
     return qaWidget(pid, "🙋 풀이 보기 · 이 문제 질문하기");
   }
   function examsHTML(c) {
@@ -244,13 +262,13 @@
       }
       case "example": {
         const p = makeProblems(id, "easy", 1)[0];
-        return p ? `예시를 하나 더 들어 볼게요.${problemHTML(p, true, id)}` : nl(c.example);
+        return p ? `예시를 하나 더 들어 볼게요.${problemHTML(p, true, id, "easy")}` : nl(c.example);
       }
       case "problem": {
         const lv = /어려운|심화|상\s*수준|난이도\s*상/.test(text) ? "hard" : /쉬운|기초|하\s*수준|난이도\s*하/.test(text) ? "easy" : "mid";
         const label = { easy: "하", mid: "중", hard: "상" }[lv];
         const p = makeProblems(id, lv, 1)[0];
-        return p ? `<span class="badge sm lv-${label}">${label}</span> 수준 문제예요.${problemHTML(p, false, id)}` : "이 수준의 문제 틀이 아직 없어요.";
+        return p ? `<span class="badge sm lv-${label}">${label}</span> 수준 문제예요.${problemHTML(p, false, id, lv)}` : "이 수준의 문제 틀이 아직 없어요.";
       }
     }
     return null;
@@ -268,6 +286,7 @@
     // 다른 개념에 대해 '왜/실수' 등을 물은 경우 → 그 개념 기준으로 답
     let target = current;
     if (intent && intent !== "compare" && found.length && found[0].id !== current && norm(text).includes(norm(found[0].name))) target = found[0].id;
+    Progress.log({ type: "ask", id: target });
     let ans = answerFollow(target, text);
     if (ans === null) ans = `준비된 답으로는 해결하기 어려운 질문이에요. "왜 이런 공식이 나와?", "자주 하는 실수는?", "○○와 차이는?"처럼 물어보거나, AI에게 이어서 물어보세요.` + aiLinks(conceptPrompt(target, text));
     else if (!["problem", "example", "exam"].includes(intent)) ans += `<details class="more-ai"><summary>🤖 더 자세히 AI에게 묻기</summary>${aiLinks(conceptPrompt(target, text))}</details>`;
@@ -280,6 +299,7 @@
   function show(id) {
     const c = byId(id);
     current = id;
+    Progress.log({ type: "view", id });
     const related = CONCEPTS.filter((x) => x.unit === c.unit && x.id !== c.id);
     $("#result").innerHTML = `
       <section class="card">
@@ -336,6 +356,22 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.isComposing && e.target.id && e.target.id.startsWith("in-p")) problemAsk(e.target.id.slice(3), "ask");
+    if (e.key === "Enter" && !e.isComposing && e.target.id && e.target.id.startsWith("ans-p")) checkAnswer(e.target.id.slice(4));
+  });
+  function showProgress() {
+    current = null;
+    $("#result").innerHTML = Progress.render();
+    $("#prog-import").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      Progress.importFile(f, (msg) => { showProgress(); $("#prog-msg").textContent = msg; });
+    });
+    $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.id === "my-progress") showProgress();
+    if (t.dataset.prog === "export") Progress.exportFile();
+    if (t.dataset.prog === "reset" && confirm("이 기기에 저장된 학습 기록을 모두 지울까요? 되돌릴 수 없어요.")) { Progress.reset(); showProgress(); }
   });
   $("#ask").addEventListener("click", ask);
   $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) ask(); });

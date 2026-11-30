@@ -70,7 +70,7 @@
   }
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const SKIP = "script,style,input,textarea,button,a,summary,.badge,.katex,.ai-box,.chip,h2,h3,.unit-tag";
+  const SKIP = "script,style,input,textarea,button,a,summary,.badge,.katex,.ai-box,.chip,h2,h3,.unit-tag,.no-math,svg";
   function processRoot(root) {
     if (typeof katex === "undefined" || !root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
