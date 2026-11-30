@@ -70,7 +70,7 @@
 
   // ── 대화 흐름 ──
   const HIST = [];
-  const userBubble = (t) => `<div class="turn-me"><div class="me">${esc(t)}</div></div><div class="bot-label">🤖 확통봇</div>`;
+  const userBubble = (t) => `<div class="turn-me"><div class="me">${esc(t)}</div></div><div class="bot-label">확통봇</div>`;
   function addHist(text, id) {
     if (HIST.length && HIST[HIST.length - 1].text === text) return;
     HIST.push({ text, id });
@@ -85,11 +85,20 @@
       </div>`).join("");
   }
   const EXAMPLES = ["조건부확률이 뭐야?", "독립이랑 배반은 뭐가 달라?", "중복조합 문제 내 줘", "정규분포 왜 표준화해?", "신뢰구간 길이 구하는 법", "이항분포 평균이랑 분산"];
+  const CHEERS = ["모르는 걸 묻는 게 제일 멋진 공부예요 🌱", "틀려도 괜찮아요. 틀린 문제가 제일 많이 가르쳐 줘요 💛", "오늘 한 문제만 풀어도 어제보다 한 걸음 앞이에요 👣", "천천히 해도 돼요. 확통봇은 언제나 기다릴게요 ☕", "‘왜?’라고 묻는 순간 수학이 재밌어져요 ✨"];
+  function greeting() {
+    const h = new Date().getHours();
+    if (h < 6) return "늦은 시간까지 공부하네요, 대단해요! 🌙";
+    if (h < 12) return "좋은 아침이에요! ☀️";
+    if (h < 18) return "반가워요! 오늘 하루는 어땠어요? 🌤️";
+    return "오늘도 수고 많았어요! 🌇";
+  }
   function welcome() {
     current = null;
-    $("#result").innerHTML = `<div class="bot-label">🤖 확통봇</div>
+    $("#result").innerHTML = `<div class="bot-label">확통봇</div>
       <section class="card bot-bubble">
-        <p>안녕하세요! 확률과 통계 공부를 도와주는 <b>확통봇</b>이에요. 궁금한 개념을 아래 입력창에 물어보세요.</p>
+        <p>${greeting()} 확률과 통계를 같이 공부할 친구 <b>확통봇</b>이에요. 궁금한 게 생기면 아래 입력창에 편하게 물어봐요. 아무리 사소한 질문도 좋아요!</p>
+        <p class="cheer">${pick(CHEERS)}</p>
         <p class="muted small">개념 설명 → 추가 질문("왜?", "차이는?") → 수준별 연습문제(채점) → 수능 기출 풀이 순서로 도와드려요. 푼 문제는 📈 내 학습 기록에서 성장 분석으로 볼 수 있어요.</p>
         <div class="examples">${EXAMPLES.map((q) => `<button class="chip" data-q="${esc(q)}">💬 ${esc(q)}</button>`).join("")}</div>
         <details open><summary>📚 개념 목록에서 고르기</summary><div id="chips">${conceptListHTML()}</div></details>

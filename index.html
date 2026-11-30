@@ -106,12 +106,88 @@
   }
   footer { margin-top:20px; font-size:.8rem; color:var(--muted); }
   @media (max-width:520px) { .unit-name { width:100%; } }
+
+  /* ───────── 다정한 테마 (파스텔 · 둥글게 · 따뜻하게) ───────── */
+  :root {
+    --bg:#fff8f1; --card:#ffffff; --text:#3b3245; --muted:#8a7f96; --line:#f1e4dc;
+    --accent:#ff8a7a; --accent-soft:#fff0ea; --accent2:#8fb8ff; --mint:#e8f7ef; --sky:#eaf2ff; --lemon:#fff6d6;
+    --easy:#4cb782; --mid:#f2a541; --hard:#f2727f;
+    --shadow:0 6px 20px rgba(214,150,120,.13), 0 1px 3px rgba(214,150,120,.10);
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg:#221d27; --card:#2c2633; --text:#f3eaf2; --muted:#b5a9bf; --line:#3d3546;
+    --accent:#ff9d8f; --accent-soft:#3b2d33; --accent2:#9dc0ff; --mint:#253a31; --sky:#26304a; --lemon:#3a3424;
+    --shadow:0 6px 20px rgba(0,0,0,.25);
+  } }
+  body {
+    font-family:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(255,190,170,.35), transparent 38%),
+      radial-gradient(circle at 100% 20%, rgba(160,200,255,.28), transparent 35%),
+      radial-gradient(circle at 50% 100%, rgba(190,235,205,.30), transparent 45%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  h1, h2, h3, .bot-label, .unit-name, .ai-title, .badge, .stats b { font-family:"Jua","Gowun Dodum",sans-serif; font-weight:400; letter-spacing:.2px; }
+  header h1 { font-size:1.85rem; color:var(--text); }
+  header h1::first-letter { font-size:1.1em; }
+  h1 .sub { font-family:"Gowun Dodum",sans-serif; }
+  .wrap { padding-top:28px; }
+  .card { border:0; border-radius:22px; box-shadow:var(--shadow); padding:20px 22px; }
+  .card h2 { color:var(--text); }
+  .card h2::after { content:""; display:block; width:46px; height:6px; margin-top:6px; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .unit-tag { color:var(--accent); background:var(--accent-soft); padding:2px 10px; border-radius:99px; display:inline-block; }
+  .formula { background:linear-gradient(135deg,var(--lemon),var(--accent-soft)); border-radius:16px; border:1px dashed rgba(242,165,65,.45); }
+  .chip { border:1.5px solid var(--line); border-radius:999px; padding:5px 14px; transition:transform .15s, background .15s, border-color .15s, box-shadow .15s; }
+  .chip:hover { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 10px rgba(255,138,122,.18); }
+  .examples .chip { background:var(--sky); border-color:transparent; }
+  .examples .chip:nth-child(3n+2) { background:var(--mint); }
+  .examples .chip:nth-child(3n) { background:var(--lemon); }
+  .examples .chip:hover { border-color:var(--accent); }
+  .unit { padding:6px 10px; border-radius:14px; }
+  .unit:nth-child(odd) { background:rgba(255,240,234,.55); }
+  @media (prefers-color-scheme: dark) { .unit:nth-child(odd) { background:rgba(255,255,255,.03); } }
+  .unit-name { color:var(--accent); font-size:1rem; }
+  .prog-btn { border:0; background:var(--card); color:var(--text); box-shadow:var(--shadow); transition:transform .15s; }
+  .prog-btn:hover { transform:translateY(-2px); color:var(--accent); }
+  .bot-label { display:flex; align-items:center; gap:8px; color:var(--text); font-size:1rem; margin:10px 0 2px 4px; }
+  .bot-label::before { content:"🐣"; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--lemon),var(--accent-soft)); font-size:1.3rem; box-shadow:var(--shadow); animation:bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .bot-label::before { animation:none; } }
+  .bot-bubble { border-radius:6px 22px 22px 22px; }
+  .turn-me .me, .qa .me { background:linear-gradient(135deg,var(--accent),#ffa98d); border-radius:20px 20px 4px 20px; box-shadow:0 4px 12px rgba(255,138,122,.25); }
+  .qa .bot { background:var(--sky); border:0; border-radius:6px 18px 18px 18px; }
+  .askbox input { border:2px solid var(--line); border-radius:999px; padding:13px 20px; box-shadow:var(--shadow); transition:border-color .15s; }
+  .askbox input:focus { outline:none; border-color:var(--accent); }
+  .askbox button { border-radius:999px; padding:0 22px; background:linear-gradient(135deg,var(--accent),#ffa98d); font-family:"Jua",sans-serif; font-size:1.05rem; box-shadow:0 4px 12px rgba(255,138,122,.3); transition:transform .15s; }
+  .askbox button:hover { transform:scale(1.04); }
+  .askbox button::after { content:" ✿"; }
+  .composer { background:linear-gradient(to top, var(--bg) 70%, transparent); border-top:0; padding-top:18px; }
+  .level { border-top:2px dotted var(--line); }
+  .badge { border-radius:10px; }
+  .regen, .paper-btn { border-radius:999px; border:1.5px solid var(--line); }
+  .regen:hover { border-color:var(--accent); color:var(--accent); }
+  .ps { background:var(--mint); border-radius:14px; }
+  .step .sn { background:var(--accent2); }
+  details summary { color:var(--accent); }
+  .ai-box { border:2px dashed var(--line); border-radius:18px; background:var(--accent-soft); }
+  .ai-btn, .ans button { border-radius:999px; background:var(--accent); }
+  .ans input { border-radius:999px; border-width:1.5px; }
+  .stats div { background:var(--sky); border-radius:16px; }
+  .stats div:nth-child(2) { background:var(--mint); } .stats div:nth-child(3) { background:var(--lemon); } .stats div:nth-child(4) { background:var(--accent-soft); }
+  .meter { border-radius:99px; } .meter span { background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  #result p.cheer { line-height:1.6; }
+  .cheer { margin:10px 0 0; padding:10px 14px; border-radius:14px; background:var(--lemon); font-size:.95rem; }
+  footer { text-align:center; }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="head-row"><h1>📊 확통봇 <span class="sub">확률과 통계 개념 도우미</span></h1>
+    <div class="head-row"><h1>🍀 확통봇<span class="sub">확률과 통계 개념 도우미</span></h1>
       <div class="head-btns"><button id="go-home" class="prog-btn">🏠 처음</button><button id="go-worksheet" class="prog-btn">🖨️ 학습지</button><button id="my-progress" class="prog-btn">📈 내 학습 기록</button></div></div>
     <div id="history"></div>
   </header>
