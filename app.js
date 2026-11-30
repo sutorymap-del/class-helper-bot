@@ -193,8 +193,8 @@
     if (!list.length) return `<p class="muted">아직 이 개념에 등록된 기출문제가 없어요.</p>`;
     return `<ul class="exams">${list.map((e) => `
       <li><b>${e.year}학년도 ${esc(e.exam)} ${e.number}번</b> <span class="badge sm lv-${esc(e.level || "")}">${esc(e.level || "")}</span>
-        <div>${esc(e.point || "")}</div>${examQA(e)}</li>`).join("")}
-      </ul><p class="muted small">문제 원문은 <a href="${EXAM_SOURCE_URL}" target="_blank" rel="noopener">한국교육과정평가원</a>에서 확인하세요.</p>`;
+        <div>${esc(e.point || "")}</div><a class="paper-btn" href="${paperUrl(e.year)}" target="_blank" rel="noopener">📄 문제 보기 (평가원)</a>${examQA(e)}</li>`).join("")}
+      </ul><p class="muted small">📄 문제 보기를 누르면 평가원 사이트의 해당 연도 수학 문제지 게시글이 새 탭에 열려요. 문제지 파일을 열고 <b>확률과 통계(9~12쪽, 23~30번)</b>에서 문항을 찾아 풀어 보세요. 문제의 저작권은 한국교육과정평가원에 있습니다.</p>`;
   }
 
   // ── 추가 질문 ──
@@ -240,7 +240,7 @@
       case "formula": return `<div class="formula">${esc(c.formula)}</div>`;
       case "exam": {
         const l = examList(id);
-        return l.length ? `이 개념이 나온 수능 문항: ${l.map((e) => `${e.year}학년도 ${e.number}번`).join(", ")}<br><span class="muted small">위의 '관련 수능 기출'에서 핵심 포인트를 볼 수 있어요.</span>` : "등록된 기출이 아직 없어요.";
+        return l.length ? `이 개념이 나온 수능 문항: ${l.map((e) => `${e.year}학년도 ${e.number}번`).join(", ")}<br><span class="muted small">아래 '관련 수능 기출'에서 문제 보기와 풀이를 볼 수 있어요.</span>` : "등록된 기출이 아직 없어요.";
       }
       case "example": {
         const p = makeProblems(id, "easy", 1)[0];
@@ -292,10 +292,10 @@
         <div class="related">같은 단원: ${related.map((r) => `<button class="chip sm" data-go="${r.id}">${r.name}</button>`).join("")}</div>
       </section>
       ${followCard(c)}
-      <section class="card"><h3>📝 관련 수능 기출</h3>${examsHTML(c)}</section>
       <section class="card"><h3>✏️ 수준별 연습문제</h3>
         <p class="muted small">숫자를 바꿔 자동으로 만든 문제예요. 정답은 계산으로 구했지만 수업에 쓰기 전에 확인해 주세요.</p>
-        ${practiceHTML(c)}</section>`;
+        ${practiceHTML(c)}</section>
+      <section class="card"><h3>📝 관련 수능 기출</h3>${examsHTML(c)}</section>`;
     $("#fq").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) follow($("#fq").value); });
     $("#fask").addEventListener("click", () => follow($("#fq").value));
     $("#result").scrollIntoView({ behavior: "smooth", block: "start" });

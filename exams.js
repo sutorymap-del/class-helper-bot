@@ -65,3 +65,10 @@ window.EXAMS = [
 ];
 
 window.EXAM_SOURCE_URL = "https://www.suneung.re.kr";
+
+// 평가원 기출문제 게시글 번호 (연도별 수학 영역 '문제 및 정답' 게시글)
+// 문제 보기 버튼은 평가원 사이트의 해당 게시글을 엽니다. (확률과 통계: 문제지 9~12쪽, 23~30번)
+window.EXAM_PAPERS = { 2022: 5070165, 2023: 5080828, 2024: 5086092, 2025: 5089363, 2026: 5093800 };
+window.paperUrl = (year) => window.EXAM_PAPERS[year]
+  ? `https://www.suneung.re.kr/boardCnts/view.do?boardID=1500234&boardSeq=${window.EXAM_PAPERS[year]}&lev=0&m=0403&s=suneung`
+  : window.EXAM_SOURCE_URL;
