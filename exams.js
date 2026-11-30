@@ -1,4 +1,4 @@
-// 수능 기출문제 목록 (2022~2026학년도 수능 확률과 통계 23~30번)
+// 수능 기출문제 목록 (2022~2027학년도 수능 확률과 통계 23~30번)
 // ⚠ 공개 저장소이므로 문제 원문(지문·그림·보기)은 넣지 않습니다.
 //   연도, 문항 번호, 개념 태그, 핵심 포인트(직접 요약), 정답만 적습니다.
 //   원문은 한국교육과정평가원(www.suneung.re.kr) 기출문제 자료실에서 확인합니다.
@@ -62,13 +62,22 @@ window.EXAMS = [
   { year: 2026, exam: "수능", number: 28, concepts: ["conditional"], level: "상", point: "주사위 눈에 따라 상자에 공 넣기를 반복한 뒤 조건부확률 — 눈의 조합별로 계산", answer: "② 3/16" },
   { year: 2026, exam: "수능", number: 29, concepts: ["binomDist", "normal"], level: "상", point: "E(X)로 상수를 정해 이항분포를 구하고, 정규분포로 근사하여 확률 계산", answer: "977" },
   { year: 2026, exam: "수능", number: 30, concepts: ["repComb", "samePerm"], level: "상", point: "주머니 배치 조건(개수, 이웃 조건)을 만족시키는 경우의 수 — 배치 유형별로 세기", answer: "262" },
+  // ── 2027학년도 수능 ──
+  { year: 2027, exam: "수능", number: 23, concepts: ["repPerm"], level: "하", point: "두 종류에서 중복을 허용해 7개를 택해 나열 — 중복순열 2⁷", answer: "③ 128" },
+  { year: 2027, exam: "수능", number: 24, concepts: ["addition"], level: "하", point: "덧셈정리를 거꾸로 써서 P(A∩B) 구하기", answer: "② 1/6" },
+  { year: 2027, exam: "수능", number: 25, concepts: ["binomDist", "expectation"], level: "하", point: "표준편차로 분산을 구해 n을 찾은 뒤 E(X) = np 계산", answer: "⑤ 120" },
+  { year: 2027, exam: "수능", number: 26, concepts: ["classical", "complement"], level: "중", point: "두 눈의 곱 범위 조건 — 범위를 벗어나는 경우(여사건)를 세면 간단", answer: "⑤ 25/36" },
+  { year: 2027, exam: "수능", number: 27, concepts: ["estimate"], level: "중", point: "신뢰구간의 가운데가 표본평균, 반 길이로 σ 구하기", answer: "① 292" },
+  { year: 2027, exam: "수능", number: 28, concepts: ["samePerm"], level: "상", point: "곱이 자연수가 아닌 이웃(1/2과 1)을 피하는 배열 — 2, 4를 먼저 놓고 사이사이에 넣기", answer: "③ 800" },
+  { year: 2027, exam: "수능", number: 29, concepts: ["discreteRV", "expectation"], level: "상", point: "대칭인 분포의 분산을 a로 나타내고, 1 ≤ V(X) ≤ σ(X)에서 V(X) = 1을 끌어내기", answer: "41" },
+  { year: 2027, exam: "수능", number: 30, concepts: ["conditional", "independent"], level: "상", point: "한 번의 시행에서 A, B가 일어나는 경우를 분류하고, 3번 반복한 결과의 조건부확률 계산", answer: "15" },
 ];
 
 window.EXAM_SOURCE_URL = "https://www.suneung.re.kr";
 
 // 평가원 기출문제 게시글 번호 (연도별 수학 영역 '문제 및 정답' 게시글)
 // 문제 보기 버튼은 평가원 사이트의 해당 게시글을 엽니다. (확률과 통계: 문제지 9~12쪽, 23~30번)
-window.EXAM_PAPERS = { 2022: 5070165, 2023: 5080828, 2024: 5086092, 2025: 5089363, 2026: 5093800 };
+window.EXAM_PAPERS = { 2022: 5070165, 2023: 5080828, 2024: 5086092, 2025: 5089363, 2026: 5093800, 2027: 5101282 };
 window.paperUrl = (year) => window.EXAM_PAPERS[year]
   ? `https://www.suneung.re.kr/boardCnts/view.do?boardID=1500234&boardSeq=${window.EXAM_PAPERS[year]}&lev=0&m=0403&s=suneung`
   : window.EXAM_SOURCE_URL;
