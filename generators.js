@@ -104,6 +104,11 @@
       mid() { const k = ri(2, 6), j = ri(1, k - 1), n = ri(10, 60); return { q: `확률변수 X가 이항분포 B(${n}, ${fr(j, k)})를 따를 때, V(X)를 구하시오.`, a: fr(n * j * (k - j), k * k), s: `V(X) = np(1−p) = ${n} × ${fr(j, k)} × ${fr(k - j, k)} = ${fr(n * j * (k - j), k * k)}` }; },
       hard() { const k = ri(2, 5), j = ri(1, k - 1), n = k * ri(3, 12); const e = fr(n * j, k), v = fr(n * j * (k - j), k * k); return { q: `확률변수 X가 이항분포 B(n, p)를 따르고 E(X) = ${e}, V(X) = ${v}일 때, n의 값을 구하시오.`, a: String(n), s: `1 − p = V(X)/E(X) = ${fr(k - j, k)} → p = ${fr(j, k)}\nn = E(X)/p = ${e} ÷ ${fr(j, k)} = ${n}` }; }
     },
+    continuousRV: {
+      easy() { const a = ri(3, 8), b = ri(0, a - 2), c = ri(b + 1, a); return { q: `연속확률변수 X가 갖는 값의 범위는 0 ≤ X ≤ ${a}이고, X의 확률밀도함수는 f(x) = k (k는 상수)이다. P(${b} ≤ X ≤ ${c})를 구하시오.`, a: fr(c - b, a), s: `넓이 = ${a}k = 1 → k = 1/${a}\nP(${b} ≤ X ≤ ${c}) = (${c} − ${b}) × 1/${a} = ${fr(c - b, a)}` }; },
+      mid() { const a = ri(2, 6); return { q: `연속확률변수 X가 갖는 값의 범위는 0 ≤ X ≤ ${a}이고, X의 확률밀도함수는 f(x) = kx이다. 상수 k의 값을 구하시오.`, a: fr(2, a * a), s: `그래프 아래 넓이(삼각형) = 1/2 × ${a} × ${a}k = ${a * a}k/2 = 1\nk = ${fr(2, a * a)}` }; },
+      hard() { const a = ri(3, 8), b = ri(1, a - 1); return { q: `연속확률변수 X가 갖는 값의 범위는 0 ≤ X ≤ ${a}이고, X의 확률밀도함수는 f(x) = kx (k는 상수)이다. P(0 ≤ X ≤ ${b})를 구하시오.`, a: fr(b * b, a * a), s: `k = 2/${a * a}\nP(0 ≤ X ≤ ${b}) = 1/2 × ${b} × ${b}k = ${b * b}/${a * a} = ${fr(b * b, a * a)}` }; }
+    },
     normal: {
       easy() { const m = pick([50, 60, 70, 100]), s = pick([2, 4, 5, 10]), z = pick([0.5, 1, 1.5, 2]); const x = m + z * s; return { q: `확률변수 X가 정규분포 N(${m}, ${s}²)을 따를 때, P(X ≤ ${x})를 구하시오. ${zTable}`, a: dec(0.5 + Z[z]), s: `Z = (X − ${m})/${s} → P(Z ≤ ${z}) = 0.5 + ${Z[z]} = ${dec(0.5 + Z[z])}` }; },
       mid() { const m = pick([50, 60, 70, 100]), s = pick([2, 4, 5, 10]), z1 = pick([0.5, 1, 1.5, 2]), z2 = pick([1, 1.5, 2, 2.5]); return { q: `확률변수 X가 정규분포 N(${m}, ${s}²)을 따를 때, P(${m - z1 * s} ≤ X ≤ ${m + z2 * s})를 구하시오. ${zTable}`, a: dec(Z[z1] + Z[z2]), s: `P(−${z1} ≤ Z ≤ ${z2}) = P(0≤Z≤${z1}) + P(0≤Z≤${z2}) = ${Z[z1]} + ${Z[z2]} = ${dec(Z[z1] + Z[z2])}` }; },
