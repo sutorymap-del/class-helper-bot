@@ -5,11 +5,43 @@
   const LEVELS = [["easy", "하"], ["mid", "중"], ["hard", "상"]];
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const nl = (t) => esc(t).replace(/\n/g, "<br>");
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const byId = (id) => CONCEPTS.find((c) => c.id === id);
   let current = null; // 지금 보고 있는 개념 id (추가 질문의 기준)
 
   // 질문에서 개념 찾기: 개념 이름/키워드가 포함되면 점수 부여 (긴 키워드일수록 높게)
+  // 오타 허용 비교 (편집 거리)
+  function lev(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  const fixSpell = (t) => t.replace(/율/g, "률").replace(/확율/g, "확률").replace(/조합/g, "조합").replace(/[?!.~]/g, "");
+  function fuzzy(query) {
+    const words = fixSpell(query).split(/[\s,]+/).map((w) => w.replace(/(이야|이에요|예요|이란|란|이|가|은|는|을|를|에|의|랑|이랑|하고|뭐야|뭐|알려줘|알려|줘)$/, "")).filter((w) => w.length >= 3);
+    const hits = [];
+    for (const c of CONCEPTS) {
+      let best = 99;
+      for (const k of [c.name, ...c.keywords]) {
+        const nk = norm(k); if (nk.length < 3) continue;
+        for (const w of words) {
+          const nw = norm(w);
+          for (let L = Math.max(3, nk.length - 1); L <= nk.length + 1; L++)
+            for (let i = 0; i + L <= nw.length; i++) best = Math.min(best, lev(nw.slice(i, i + L), nk) / nk.length);
+          if (nw.length < nk.length) best = Math.min(best, lev(nw, nk) / nk.length);
+        }
+      }
+      if (best <= 0.34) hits.push({ c, best });
+    }
+    return hits.sort((a, b) => a.best - b.best).map((x) => x.c);
+  }
   function search(query) {
+    const r = exactSearch(fixSpell(query));
+    return r.length ? r : fuzzy(query);
+  }
+  function exactSearch(query) {
     const q = norm(query);
     if (!q) return [];
     return CONCEPTS.map((c) => {
@@ -36,18 +68,40 @@
   ];
   const intentOf = (t) => (INTENTS.find(([, re]) => re.test(t)) || [null])[0];
 
-  function renderChips() {
+  // ── 대화 흐름 ──
+  const HIST = [];
+  const userBubble = (t) => `<div class="turn-me"><div class="me">${esc(t)}</div></div><div class="bot-label">🤖 확통봇</div>`;
+  function addHist(text, id) {
+    if (HIST.length && HIST[HIST.length - 1].text === text) return;
+    HIST.push({ text, id });
+    const recent = HIST.slice(-6);
+    $("#history").innerHTML = `최근 질문 ${recent.map((h, i) => `<button class="chip sm" data-hist="${HIST.length - recent.length + i}">${esc(h.text.length > 14 ? h.text.slice(0, 14) + "…" : h.text)}</button>`).join("")}`;
+  }
+  function conceptListHTML() {
     const units = [...new Set(CONCEPTS.map((c) => c.unit))];
-    $("#chips").innerHTML = units.map((u) => `
+    return units.map((u) => `
       <div class="unit"><span class="unit-name">${u}</span>
         ${CONCEPTS.filter((c) => c.unit === u).map((c) => `<button class="chip" data-go="${c.id}">${c.name}</button>`).join("")}
       </div>`).join("");
   }
+  const EXAMPLES = ["조건부확률이 뭐야?", "독립이랑 배반은 뭐가 달라?", "중복조합 문제 내 줘", "정규분포 왜 표준화해?", "신뢰구간 길이 구하는 법", "이항분포 평균이랑 분산"];
+  function welcome() {
+    current = null;
+    $("#result").innerHTML = `<div class="bot-label">🤖 확통봇</div>
+      <section class="card bot-bubble">
+        <p>안녕하세요! 확률과 통계 공부를 도와주는 <b>확통봇</b>이에요. 궁금한 개념을 아래 입력창에 물어보세요.</p>
+        <p class="muted small">개념 설명 → 추가 질문("왜?", "차이는?") → 수준별 연습문제(채점) → 수능 기출 풀이 순서로 도와드려요. 푼 문제는 📈 내 학습 기록에서 성장 분석으로 볼 수 있어요.</p>
+        <div class="examples">${EXAMPLES.map((q) => `<button class="chip" data-q="${esc(q)}">💬 ${esc(q)}</button>`).join("")}</div>
+        <details open><summary>📚 개념 목록에서 고르기</summary><div id="chips">${conceptListHTML()}</div></details>
+      </section>`;
+  }
 
   // ── 연습문제 ──
   function makeProblems(conceptId, level, n) {
-    const g = GENERATORS[conceptId] && GENERATORS[conceptId][level];
-    if (!g) return [];
+    const set = GENERATORS[conceptId] || {};
+    const gens = Object.keys(set).filter((k) => k === level || (k.startsWith(level) && /\d$/.test(k))).map((k) => set[k]);
+    if (!gens.length) return [];
+    const g = () => pick(gens)();
     const seen = new Set(), list = [];
     for (let t = 0; t < 60 && list.length < n; t++) {
       const p = g();
@@ -313,13 +367,15 @@
     $("#fq").value = "";
   }
 
-  function show(id) {
+  function show(id, said) {
     const c = byId(id);
     current = id;
+    said = said || `${c.name} 알려 줘`;
     Progress.log({ type: "view", id });
+    addHist(said, id);
     const related = CONCEPTS.filter((x) => x.unit === c.unit && x.id !== c.id);
-    $("#result").innerHTML = `
-      <section class="card">
+    $("#result").innerHTML = userBubble(said) + `
+      <section class="card bot-bubble">
         <div class="unit-tag">${c.unit}</div>
         <h2>${c.name}</h2>
         <p>${esc(c.summary)}</p>
@@ -335,7 +391,7 @@
       <section class="card"><h3>📝 관련 수능 기출</h3>${examsHTML(c)}</section>`;
     $("#fq").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) follow($("#fq").value); });
     $("#fask").addEventListener("click", () => follow($("#fq").value));
-    $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function ask() {
@@ -343,16 +399,20 @@
     if (!q) return;
     const found = search(q), intent = intentOf(q);
     // 개념을 보고 있는 중에 후속 질문 형태로 물은 경우 → 추가 질문으로 처리
+    $("#q").value = "";
     if (current && (intent || !found.length) && (!found.length || found[0].id === current || intent === "compare")) {
-      follow(q); $("#q").value = ""; return;
+      follow(q); return;
     }
     if (!found.length) {
-      $("#result").innerHTML = `<section class="card"><h3>관련 개념을 찾지 못했어요</h3>
-        <p>개념 이름(예: 조건부확률, 이항분포, 중복조합)을 넣어 다시 물어보거나, 위의 개념 버튼을 눌러 보세요.</p></section>`;
       current = null;
+      addHist(q, null);
+      $("#result").innerHTML = userBubble(q) + `<section class="card bot-bubble"><p>어떤 개념에 대한 질문인지 찾지 못했어요. 개념 이름(예: 조건부확률, 이항분포, 중복조합)을 넣어 다시 물어보거나, 아래 목록에서 골라 주세요.</p>
+        <details open><summary>📚 개념 목록</summary>${conceptListHTML()}</details>
+        <details class="more-ai"><summary>🤖 AI에게 바로 물어보기</summary>${aiLinks(`나는 고등학교 '확률과 통계'를 공부하는 학생이야.\n${profileBlock()}질문: ${q}\n\n고등학교 교육과정 범위에서, 고등학생이 이해할 수 있게 단계별로 설명해 줘.`)}</details></section>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    show(found[0].id);
+    show(found[0].id, q);
     if (intent) follow(q); // "조건부확률 왜 그래?", "독립이랑 배반 차이"처럼 개념+질문을 한 번에 물은 경우
     if (found.length > 1) {
       $("#result").insertAdjacentHTML("afterbegin", `<div class="also">혹시 이 개념을 찾으셨나요? ${found.slice(1, 4).map((r) => `<button class="chip sm" data-go="${r.id}">${r.name}</button>`).join("")}</div>`);
@@ -361,7 +421,10 @@
 
   document.addEventListener("click", (e) => {
     const t = e.target;
-    if (t.dataset.go) { $("#q").value = byId(t.dataset.go).name; show(t.dataset.go); }
+    if (t.dataset.go) show(t.dataset.go);
+    if (t.dataset.q) { $("#q").value = t.dataset.q; ask(); }
+    if (t.dataset.hist) { const h = HIST[+t.dataset.hist]; if (h.id) show(h.id, h.text); else { $("#q").value = h.text; ask(); } }
+    if (t.id === "go-home") welcome();
     if (t.dataset.ask) follow(t.dataset.ask);
     if (t.dataset.pact) problemAsk(t.dataset.pid, t.dataset.pact);
     if (t.dataset.copy !== undefined) {
@@ -377,9 +440,9 @@
   });
   function showProgress() {
     current = null;
-    $("#result").innerHTML = Progress.render();
+    $("#result").innerHTML = userBubble("내 학습 기록 보여 줘") + Progress.render();
     const tp = tutorPrompts();
-    $("#result").children[2].insertAdjacentHTML("afterend", `<section class="card"><h3>🤖 AI 튜터와 맞춤 학습</h3>
+    $("#result").querySelectorAll("section")[2].insertAdjacentHTML("afterend", `<section class="card"><h3>🤖 AI 튜터와 맞춤 학습</h3>
       <p class="muted small">내 학습 기록을 바탕으로 ChatGPT나 Claude에게 맞춤 학습을 요청해요. 원하는 활동을 고르면 요청 문장이 만들어져요.</p>
       <div class="ai-btns">${tp.map((x, i) => `<button class="chip" data-tutor="${i}">${x.title}</button>`).join("")}</div>
       <div id="tutor-box"></div></section>`);
@@ -401,5 +464,5 @@
   });
   $("#ask").addEventListener("click", ask);
   $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) ask(); });
-  renderChips();
+  welcome();
 })();

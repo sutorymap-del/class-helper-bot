@@ -90,22 +90,31 @@
   .meter { width:90px; height:8px; background:var(--bg); border-radius:99px; overflow:hidden; border:1px solid var(--line); } .meter span { display:block; height:100%; background:var(--accent); }
   .st { font-size:.78rem; padding:1px 8px; border-radius:99px; color:#fff; } .st-4 { background:#7c3aed; } .st-3 { background:var(--easy); } .st-2 { background:var(--mid); } .st-1 { background:var(--hard); } .st-0 { background:var(--muted); } .st-x { background:transparent; color:var(--muted); border:1px solid var(--line); }
   h4 { margin:14px 0 4px; }
-  footer { margin-top:28px; font-size:.8rem; color:var(--muted); }
+  h1 .sub { font-size:.85rem; font-weight:500; color:var(--muted); margin-left:4px; }
+  .head-btns { display:flex; gap:6px; }
+  #history { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 0; font-size:.85rem; color:var(--muted); }
+  .composer { position:sticky; bottom:0; background:var(--bg); padding:10px 0 12px; border-top:1px solid var(--line); margin-top:16px; z-index:5; }
+  .turn-me { display:flex; justify-content:flex-end; margin:18px 0 6px; }
+  .turn-me .me { max-width:85%; background:var(--accent); color:#fff; padding:8px 14px; border-radius:16px 16px 2px 16px; }
+  .bot-label { font-size:.85rem; font-weight:700; color:var(--muted); margin:6px 0 -6px 4px; }
+  .bot-bubble { border-radius:4px 16px 16px 16px; }
+  .examples { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .muted.small, .ai-box p { line-height:1.6; }
+  @media (max-width:520px) {
+    .card { padding:14px; } .exams, .plist { padding-left:18px; } .qa .bot { max-width:100%; }
+    h1 .sub { display:block; margin:2px 0 0; }
+  }
+  footer { margin-top:20px; font-size:.8rem; color:var(--muted); }
   @media (max-width:520px) { .unit-name { width:100%; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="head-row"><h1>📊 확통 개념 도우미</h1><button id="my-progress" class="prog-btn">📈 내 학습 기록</button></div>
-    <p>확률과 통계 개념을 물어보면 설명, 관련 수능 기출, 수준별 연습문제를 보여 줘요. 이어서 "왜?", "차이는?", "더 어려운 문제"처럼 추가 질문도 할 수 있어요.</p>
+    <div class="head-row"><h1>📊 확통봇 <span class="sub">확률과 통계 개념 도우미</span></h1>
+      <div class="head-btns"><button id="go-home" class="prog-btn">🏠 처음</button><button id="my-progress" class="prog-btn">📈 내 학습 기록</button></div></div>
+    <div id="history"></div>
   </header>
-
-  <div class="askbox">
-    <input id="q" type="text" placeholder="예: 조건부확률이 뭐야? / 중복조합 문제 알려줘" autocomplete="off">
-    <button id="ask">묻기</button>
-  </div>
-  <div id="chips"></div>
 
   <main id="result"></main>
 
@@ -113,14 +122,21 @@
     개념 설명은 교사가 정리한 요약이며, 연습문제는 프로그램이 숫자를 바꿔 자동으로 만든 것입니다.
     수능 기출문제의 저작권은 한국교육과정평가원에 있습니다.
   </footer>
+
+  <div class="composer">
+    <div class="askbox">
+      <input id="q" type="text" placeholder="확통봇에게 물어보세요 (예: 조건부확률이 뭐야?)" autocomplete="off">
+      <button id="ask">보내기</button>
+    </div>
+  </div>
 </div>
-<script src="concepts.js?v=10"></script>
-<script src="generators.js?v=10"></script>
-<script src="exams.js?v=10"></script>
-<script src="faq.js?v=10"></script>
-<script src="solutions.js?v=10"></script>
-<script src="progress.js?v=10"></script>
-<script src="math.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="concepts.js?v=13"></script>
+<script src="generators.js?v=13"></script>
+<script src="exams.js?v=13"></script>
+<script src="faq.js?v=13"></script>
+<script src="solutions.js?v=13"></script>
+<script src="progress.js?v=13"></script>
+<script src="math.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

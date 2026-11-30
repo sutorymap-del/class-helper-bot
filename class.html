@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>확통봇 학급 분석</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --easy:#16a34a; --mid:#d97706; --hard:#dc2626; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1d2029; --text:#e8eaf0; --muted:#9aa1ad; --line:#2d313c; --accent:#7aa2ff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; line-height:1.6; }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { margin:0 0 4px; font-size:1.5rem; } h2 { font-size:1.1rem; margin:0 0 10px; }
+  .muted { color:var(--muted); } .small { font-size:.85rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:16px; }
+  .btn { display:inline-block; border:1px solid var(--accent); color:var(--accent); background:var(--card); border-radius:999px; padding:6px 14px; cursor:pointer; font-size:.92rem; text-decoration:none; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .stats div { background:var(--bg); border-radius:10px; padding:10px; text-align:center; }
+  .stats b { display:block; font-size:1.4rem; } .stats span { font-size:.8rem; color:var(--muted); }
+  @media (max-width:560px) { .stats { grid-template-columns:repeat(2,1fr); } .card { padding:14px; } }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; white-space:nowrap; }
+  th { color:var(--muted); font-weight:600; cursor:pointer; } td.num, th.num { text-align:center; }
+  .meter { display:inline-block; width:80px; height:8px; background:var(--bg); border:1px solid var(--line); border-radius:99px; overflow:hidden; vertical-align:middle; }
+  .meter span { display:block; height:100%; background:var(--accent); }
+  .tag { display:inline-block; font-size:.78rem; padding:1px 8px; border-radius:99px; background:var(--bg); border:1px solid var(--line); margin:1px; }
+  .warn { color:var(--hard); font-weight:700; } .good { color:var(--easy); font-weight:700; }
+  ul.top { padding-left:18px; } ul.top li { margin:4px 0; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:18px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👩‍🏫 확통봇 학급 분석</h1>
+  <p class="muted">학생들이 확통봇의 <b>📈 내 학습 기록 → 기록 내보내기</b>로 저장한 파일을 모아서 한꺼번에 분석해요.
+    파일은 <b>이 브라우저 안에서만</b> 읽고, 어디에도 올리거나 저장하지 않아요. 창을 닫으면 사라집니다.</p>
+
+  <section class="card">
+    <h2>1. 학생 기록 파일 불러오기</h2>
+    <div class="drop">
+      <p>여러 파일을 한 번에 선택할 수 있어요.</p>
+      <label class="btn primary">파일 선택<input type="file" id="files" accept=".json,application/json" multiple hidden></label>
+      <button class="btn" id="clear">모두 비우기</button>
+    </div>
+    <p class="muted small">⚠️ 학생 이름 대신 <b>번호나 가명(예: 05번, 학생A)</b>으로 파일 이름을 바꿔 주세요. 파일 이름이 표에 학생 이름으로 표시됩니다. 분석 결과를 다른 사람과 공유할 때도 개인정보가 드러나지 않게 해 주세요.</p>
+    <p id="loaded" class="small"></p>
+  </section>
+
+  <div id="out"></div>
+  <p class="small"><a href="index.html">← 확통봇으로 돌아가기</a></p>
+</div>
+<script src="concepts.js?v=13"></script>
+<script src="progress.js?v=13"></script>
+<script src="class.js?v=13"></script>
+</body>
+</html>

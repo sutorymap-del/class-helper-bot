@@ -34,11 +34,12 @@
   // ── 분석 ──
   const day = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-  function analyze() {
-    const solves = LOG.filter((e) => e.type === "solve");
+  function analyze(L) {
+    L = L || LOG;
+    const solves = L.filter((e) => e.type === "solve");
     const byConcept = {};
     for (const c of CONCEPTS) byConcept[c.id] = { c, solves: [], views: 0, asks: 0 };
-    for (const e of LOG) {
+    for (const e of L) {
       for (const id of e.ids || [e.id]) {
         const b = byConcept[id]; if (!b) continue;
         if (e.type === "solve") b.solves.push(e); else if (e.type === "view") b.views++; else if (e.type === "ask") b.asks++;
@@ -64,7 +65,7 @@
       solves, byConcept, days,
       total: solves.length, correct: solves.filter((e) => e.correct).length,
       selfRate: pct(solves.filter((e) => !e.helped).length, solves.length),
-      activeDays: new Set(LOG.map((e) => day(e.t))).size,
+      activeDays: new Set(L.map((e) => day(e.t))).size,
       thisW: { n: thisW.length, acc: pct(thisW.filter((e) => e.correct).length, thisW.length) },
       prevW: { n: prevW.length, acc: pct(prevW.filter((e) => e.correct).length, prevW.length) },
       early: { acc: pct(early.filter((e) => e.correct).length, early.length), self: pct(early.filter((e) => !e.helped).length, early.length) },
@@ -169,6 +170,7 @@
           <button class="chip" data-prog="reset">기록 모두 지우기</button>
         </div>
         <p class="muted small" id="prog-msg"></p>
+        <p class="small">👩‍🏫 선생님이라면: 학생들이 내보낸 기록 파일을 모아 <a href="class.html" target="_blank" rel="noopener">학급 분석</a>에서 한꺼번에 볼 수 있어요.</p>
       </section>`;
   }
 

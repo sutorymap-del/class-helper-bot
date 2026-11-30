@@ -29,18 +29,24 @@
     // 확률·기댓값·분산 기호는 똑바른 글자
     s = s.replace(/(?<![A-Za-z\\])([PEVBN])\(/g, "\\mathrm{$1}(");
     // 분수
-    const T = "(?:\\\\mathrm\\{[A-Z]\\}\\([^()]*\\)|\\\\sqrt\\{[^{}]*\\}|(?:[0-9]*\\.?[0-9]+)?\\\\sigma|\\\\overline\\{[A-Za-z]\\}|[0-9]*\\.?[0-9]+[A-Za-z]{0,2}|[A-Za-z]{1,3})(?:_\\{[^{}]*\\})?(?:\\^\\{[^{}]*\\})?!?";
+    const G = "\\(((?:[^()]|\\([^()]*\\))+)\\)";                       // 괄호(한 겹 중첩 허용)
+    const T = "(?:\\{\\}_\\{[^{}]*\\}(?:\\\\mathrm\\{[A-Z]\\}|\\\\Pi)_\\{[^{}]*\\}|\\\\mathrm\\{[A-Z]\\}\\([^()]*\\)|[a-z]\\([^()]*\\)|\\\\sqrt\\{[^{}]*\\}|[0-9.]*[a-z]?\\\\sigma|\\\\overline\\{[A-Za-z]\\}|[0-9]*\\.?[0-9]+[A-Za-z]{0,2}|[A-Za-z]{1,3})(?:_\\{[^{}]*\\})?(?:\\^\\{[^{}]*\\})?!?";
+    const NB = "(?<![A-Za-z0-9.}\\\\])";                                     // 앞에 다른 글자가 붙지 않은 곳
+    const paren = (inner, bang) => (bang ? `(${inner})!` : inner);
     const rules = [
-      new RegExp(`(?<![A-Za-z}])\\(([^()]+)\\)\\s*/\\s*(${T})`, "g"),
-      new RegExp(`(?<![A-Za-z0-9.}\\\\])(${T})\\s*/\\s*\\(([^()]+)\\)`, "g"),
-      new RegExp(`(?<![A-Za-z0-9.}\\\\])(${T})\\s*/\\s*(${T})`, "g")
+      [new RegExp(`${NB}${G}(!?)\\s*/\\s*${G}`, "g"), (m, a, b1, c) => `\\frac{${paren(a, b1)}}{${c}}`],
+      [new RegExp(`${NB}${G}(!?)\\s*/\\s*(${T})`, "g"), (m, a, b1, c) => `\\frac{${paren(a, b1)}}{${c}}`],
+      [new RegExp(`${NB}(${T})\\s*/\\s*${G}`, "g"), (m, a, c) => `\\frac{${a}}{${c}}`],
+      [new RegExp(`${NB}(${T})\\s*/\\s*(${T})`, "g"), (m, a, c) => `\\frac{${a}}{${c}}`]
     ];
-    for (let k = 0; k < 4; k++) {
+    s = s.replace(/\\\{((?:[^{}\\]|\\[a-zA-Z]+|\{[^{}]*\})+)\\\}\s*\/\s*\\\{((?:[^{}\\]|\\[a-zA-Z]+|\{[^{}]*\})+)\\\}/g, "\\frac{$1}{$2}"); // {…}/{…}
+    for (let k = 0; k < 5; k++) {
       const before = s;
-      s = s.replace(rules[0], "\\frac{$1}{$2}").replace(rules[1], "\\frac{$1}{$2}").replace(rules[2], "\\frac{$1}{$2}");
+      for (const [re, fn] of rules) s = s.replace(re, fn);
       if (s === before) break;
     }
     s = s.replace(/\\frac\{/g, "\\dfrac{");                                   // 교과서처럼 큰 분수
+    for (let k = 0; k < 2; k++) s = s.replace(/(?<!\\left)\(([^()]*\\dfrac[^()]*)\)/g, "\\left($1\\right)"); // 분수를 감싸는 괄호는 크게
     return s;
   }
 
