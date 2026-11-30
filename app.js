@@ -205,7 +205,7 @@
       return;
     }
     show(found[0].id);
-    if (intent && intent !== "compare") follow(q); // "조건부확률 왜 그래?" 처럼 개념+질문을 한 번에 물은 경우
+    if (intent) follow(q); // "조건부확률 왜 그래?", "독립이랑 배반 차이"처럼 개념+질문을 한 번에 물은 경우
     if (found.length > 1) {
       $("#result").insertAdjacentHTML("afterbegin", `<div class="also">혹시 이 개념을 찾으셨나요? ${found.slice(1, 4).map((r) => `<button class="chip sm" data-go="${r.id}">${r.name}</button>`).join("")}</div>`);
     }
