@@ -46,8 +46,8 @@
       hard() { const k = ri(8, 14); const v = H(4, k - 4); return { q: `방정식 a + b + c + d = ${k}를 만족시키는 자연수 a, b, c, d의 순서쌍 (a, b, c, d)의 개수를 구하시오.`, a: String(v), s: `a=a'+1, b=b'+1, … 로 놓으면 a'+b'+c'+d' = ${k - 4} (음이 아닌 정수)\n4H${k - 4} = ${k - 1}C${k - 4} = ${v}` }; }
     },
     binomial: {
-      easy() { const n = ri(4, 7), a = ri(2, 3), r = ri(1, n - 1); const v = C(n, r) * a ** (n - r); return { q: `다항식 (x + ${a})${sup(n)}의 전개식에서 x${sup(r)}의 계수를 구하시오.`, a: String(v), s: `일반항: ${n}Cₖ x^(${n}−k) ${a}^k\nx${sup(r)}이 되려면 k = ${n - r}\n${n}C${n - r} × ${a}${sup(n - r)} = ${C(n, n - r)} × ${a ** (n - r)} = ${v}` }; },
-      mid() { const n = ri(4, 6), a = ri(1, 3), r = ri(1, n - 1); const v = C(n, r) * 2 ** r * a ** (n - r); return { q: `다항식 (2x + ${a})${sup(n)}의 전개식에서 x${sup(r)}의 계수를 구하시오.`, a: String(v), s: `일반항: ${n}Cₖ (2x)^k ${a}^(${n}−k)\nk = ${r} → ${n}C${r} × 2${sup(r)} × ${a}${sup(n - r)} = ${C(n, r)} × ${2 ** r} × ${a ** (n - r)} = ${v}` }; },
+      easy() { const n = ri(4, 7), a = ri(2, 3), r = ri(1, n - 1); const v = C(n, r) * a ** (n - r); return { q: `다항식 (x + ${a})${sup(n)}의 전개식에서 ${r === 1 ? "x" : "x" + sup(r)}의 계수를 구하시오.`, a: String(v), s: `일반항: ${n}Cₖ x^(${n}−k) ${a}^k\n${r === 1 ? "x" : "x" + sup(r)}이 되려면 k = ${n - r}\n${n}C${n - r} × ${a}${sup(n - r)} = ${C(n, n - r)} × ${a ** (n - r)} = ${v}` }; },
+      mid() { const n = ri(4, 6), a = ri(1, 3), r = ri(1, n - 1); const v = C(n, r) * 2 ** r * a ** (n - r); return { q: `다항식 (2x + ${a})${sup(n)}의 전개식에서 ${r === 1 ? "x" : "x" + sup(r)}의 계수를 구하시오.`, a: String(v), s: `일반항: ${n}Cₖ (2x)^k ${a}^(${n}−k)\nk = ${r} → ${n}C${r} × 2${sup(r)} × ${a}${sup(n - r)} = ${C(n, r)} × ${2 ** r} × ${a ** (n - r)} = ${v}` }; },
       hard() { const n = ri(6, 11); return { q: `${n}C1 + ${n}C3 + ${n}C5 + … (r가 홀수인 ${n}Cr를 모두 더한 값)을 구하시오.`, a: String(2 ** (n - 1)), s: `(1+1)ⁿ = ΣnCr = 2ⁿ, (1−1)ⁿ = Σ(−1)ʳnCr = 0\n두 식을 빼서 2로 나누면 홀수 항의 합 = 2ⁿ⁻¹ = 2${sup(n - 1)} = ${2 ** (n - 1)}` }; }
     },
 

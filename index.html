@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>확통 개념 도우미</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <style>
   :root { --bg:#f6f7fb; --card:#fff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --accent-soft:#e8efff; --easy:#16a34a; --mid:#d97706; --hard:#dc2626; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1d2029; --text:#e8eaf0; --muted:#9aa1ad; --line:#2d313c; --accent:#7aa2ff; --accent-soft:#25304a; } }
@@ -64,6 +66,12 @@
   .more-ai { margin-top:8px; } .more-ai > summary { font-size:.85rem; color:var(--accent); cursor:pointer; }
   .paper-btn { display:inline-block; margin:4px 0 2px; font-size:.85rem; padding:3px 10px; border:1px solid var(--line); border-radius:8px; color:var(--text); text-decoration:none; background:var(--card); }
   .paper-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .katex { font-size:1.06em; }
+  .formula .katex { font-size:1.15em; }
+  .formula { font-family:inherit; line-height:2; }
+  .ps { line-height:2.2; }
+  #result p, #result li, .qa .bot, .step { line-height:2.1; }
+  .katex .mfrac { padding:0 .1em; }
   footer { margin-top:28px; font-size:.8rem; color:var(--muted); }
   @media (max-width:520px) { .unit-name { width:100%; } }
 </style>
@@ -88,11 +96,12 @@
     수능 기출문제의 저작권은 한국교육과정평가원에 있습니다.
   </footer>
 </div>
-<script src="concepts.js?v=7"></script>
-<script src="generators.js?v=7"></script>
-<script src="exams.js?v=7"></script>
-<script src="faq.js?v=7"></script>
-<script src="solutions.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="concepts.js?v=8"></script>
+<script src="generators.js?v=8"></script>
+<script src="exams.js?v=8"></script>
+<script src="faq.js?v=8"></script>
+<script src="solutions.js?v=8"></script>
+<script src="math.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
